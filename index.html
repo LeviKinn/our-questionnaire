@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Questionnaire</title>
-<meta name="description" content="A private questionnaire for two people building a home together. Answer separately, save a file, load both files, then compare. Nothing is uploaded.">
+<meta name="description" content="A private questionnaire for two people building a home together. Answer on your own device and export a file. Nothing is uploaded.">
 <style>
 :root{--bg:#fbf8f3;--card:#fff;--text:#2a2622;--muted:#6f675e;--line:#e3dcd0;--accent:#2f5d8a;--ok:#2e7d4f;--warn:#b26a00;--red:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--card:#252320;--text:#eee8df;--muted:#a79f94;--line:#3a3631;--accent:#7fb0e0;--ok:#6fcf97;--warn:#f0b254;--red:#ff8a80;color-scheme:dark}}
@@ -34,43 +34,25 @@ ol.ans{margin:4px 0 0;padding-left:1.4em}
 .quote{border-left:4px solid var(--accent);background:var(--card);border-radius:0 12px 12px 0;padding:10px 16px;margin:14px 0;font-style:italic}
 .quote small{display:block;font-style:normal;color:var(--muted);margin-top:6px}
 .flt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.row{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
-.row.same{border-left-color:var(--ok)}.row.diff{border-left-color:var(--warn)}.row.red{border-left-color:var(--red)}
-.tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-.same .tag{color:var(--ok)}.diff .tag{color:var(--warn)}.red .tag{color:var(--red)}.wait .tag{color:var(--muted)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-@media (max-width:520px){.cols{grid-template-columns:1fr}}
-.who{font-size:.8rem;color:var(--muted)}.ans{font-weight:600}.n{font-size:.88rem;color:var(--muted);font-style:italic}
 .badge{color:var(--red);font-size:.82rem;font-weight:700}
-.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:4px 0 10px}
-.bar i{display:block;height:100%}.bar .s{background:var(--ok)}.bar .d{background:var(--warn)}.bar .r{background:var(--red)}
-.tp{margin-top:8px;font-size:.92rem}.tp summary{cursor:pointer;color:var(--accent)}
 .star{font:inherit;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:3px 10px;cursor:pointer;margin-top:6px}.star.on{background:var(--warn);color:#fff;border-color:var(--warn)}
-ol.top10{padding-left:1.3em}ol.top10 li{margin:4px 0}
 .tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl td,.tbl th{border:1px solid var(--line);padding:4px;vertical-align:top}.tbl input[type=text]{margin:0;padding:5px}
 .tblw{overflow-x:auto}
-pre.out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font:.85rem/1.4 ui-monospace,Consolas,monospace;user-select:all}
 [hidden]{display:none!important}
 @media print{
- body{background:#fff;color:#000}.noprint,.tabs,.top button,.flt,#form{display:none!important}
- .row,.sum{break-inside:avoid;border-color:#999}
-}
+ body{background:#fff;color:#000}.noprint{display:none!important}
+ }
 </style>
 </head>
 <body>
 <main>
 <div class="top"><div><h1>Our Questionnaire</h1></div><button id="theme" class="act noprint" type="button" title="Switch light/dark">◐ Theme</button></div>
-<p class="sub">A form to work through together. Each of us answers separately, flags any red lines, then we compare side by side to find the differences and face them.</p>
+<p class="sub">A form to work through together. Each of us answers separately and flags any red lines. Then we export our answers and talk them through.</p>
 <div class="quote">“The ways of the Torah are ways of pleasantness and peace… nothing is more praiseworthy than peace, the vessel for all blessings.” And: consult an Orthodox Rov, who can “explain all the details personally and orally.”<small>From a letter from the Rebbe (excerpt)</small></div>
 <p class="note">The goal is not trade-offs. It is to choose what we each want for the family we are building, and find the middle ground where we grow, not shrink.</p>
-<p class="note"><b>Private by design:</b> this page has no server. Your answers stay on this device (browser storage) unless you choose to share them. They leave only as an encrypted file: either one you send yourself, or one saved to the public repository when you add a GitHub token under Save to git.</p>
-<ol class="note" id="steps" style="margin:.4em 0;padding-left:1.4em"><li><b>Answer</b> here, under your name.</li><li><b>Save file</b> (Save my answers) and send it to your partner.</li><li><b>Load both files</b> in the Compare tab.</li></ol>
-<p class="note" id="st"></p>
-<p class="note" id="gs" role="status"></p>
-<div class="note noprint" id="live" hidden></div>
-<div class="tabs noprint"><button id="t1" class="on" type="button">My answers</button><button id="t2" type="button">Compare</button></div>
+<p class="note"><b>Private by design:</b> this page has no server and sends nothing anywhere. Your answers stay on this device (browser storage). Nothing leaves the device unless you export a file.</p>
+<p class="note" id="st" role="status"></p>
 <div id="form"></div>
-<div id="cmp" hidden></div>
 </main>
 <script>
 "use strict";
@@ -138,7 +120,7 @@ const QID=new Set(Q.map(q=>q.id));
 const DEF_ROWS=["Chuppah location and style","Who is mesader kiddushin","Tisch, kabbalas panim and badeken","Chosson’s attire","Kallah’s dress and head covering","Seating and mechitza","Music and dancing","Length of the night","Guest list and venue","Sheva brachos and first Shabbos"];
 const emptyRow=a=>({a:a||"",l:"",p:"",o:"",r:false});
 
-/* ---------- pure helpers (also used by tests) ---------- */
+/* ---------- helpers ---------- */
 const okOrd=(q,v)=>{const a=String(v||"").split("|");return a.length===q.o.length&&a.every(x=>q.o.includes(x))};
 function sanitize(d){
   if(!d||typeof d!=="object"||!d.a||typeof d.a!=="object")return null;
@@ -148,156 +130,41 @@ function sanitize(d){
   const rov={};if(d.rov&&typeof d.rov==="object")for(const k of Object.keys(d.rov))if(QID.has(k)&&d.rov[k]===true)rov[k]=true;
   return{name:s(d.name,60).trim(),a,t,rov,at:+d.at||0};
 }
-const payload=m=>({v:1,app:"our-questionnaire",name:m.name,a:m.a,t:m.t,rov:m.rov,at:Date.now()});
-/* ---------- encryption: PBKDF2-SHA256 (300000+ iterations, random salt) -> AES-GCM (random IV) ---------- */
-const ITER=300000,MAXITER=2000000;
-let PW="";/* the shared password lives only in memory, never in storage */
-const WRONG="Wrong password, or the file was changed. Please check the password and try again.";
-const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
-const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function deriveKey(pw,salt,iter){
-  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:iter},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
-}
-async function encryptPayload(m,pw){
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveKey(pw,salt,ITER);
-  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(payload(m)))));
-  return{v:2,app:"our-questionnaire",enc:"AES-GCM",kdf:"PBKDF2-SHA256",iter:ITER,name:m.name,salt:b64(salt),iv:b64(iv),ct:b64(ct)};
-}
-async function parseFile(txt){
-  let j;try{j=JSON.parse(String(txt||"").trim())}catch(e){throw new Error("This is not a valid answers file (it could not be read).")}
-  if(!j||j.app!=="our-questionnaire")throw new Error("This file is not from this questionnaire. Please choose a file made with Save my answers.");
-  if(j.enc){/* encrypted envelope */
-    if(!PW)throw new Error("Please unlock with the password first.");
-    if(j.enc!=="AES-GCM"||j.kdf!=="PBKDF2-SHA256"||!(j.iter>=ITER&&j.iter<=MAXITER)||typeof j.salt!=="string"||typeof j.iv!=="string"||typeof j.ct!=="string")throw new Error("This file uses an unsupported or unsafe encryption setting.");
-    let plain;
-    try{const key=await deriveKey(PW,unb64(j.salt),j.iter);plain=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(j.iv)},key,unb64(j.ct)))}
-    catch(e){const w=new Error(WRONG);w.wrong=true;throw w}
-    try{j=JSON.parse(plain)}catch(e){throw new Error("This file could not be read after unlocking.")}
-  }
-  const r=sanitize(j);if(!r)throw new Error("This file has no answers in it.");return r;
-}
-function cmpRows(me,th){
-  return Q.map(q=>{const fx=x=>{x=x||{};return q.rk&&x.v&&!okOrd(q,x.v)?Object.assign({},x,{v:""}):x};
-    const a=fx(me.a[q.id]),b=fx(th.a[q.id]);let s="wait";
-    if(a.v&&b.v)s=a.v===b.v?"same":"diff";
-    if((a.r||b.r)&&s!=="same")s="red";
-    return{q,a,b,s}});
-}
-
 /* ---------- state ---------- */
 const $=s=>document.querySelector(s);
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0},loaded=[],remote=[],remoteMsg="",NA="",NB="",flt="all",view="list",tabNow=1;
-const KM="oq_me_v1",KP="oq_loaded_v1";
-function load(){try{const m=sanitize(JSON.parse(localStorage.getItem(KM)));if(m){me=m;if(!me.t.length)me.t=DEF_ROWS.map(emptyRow)}}catch(e){}
-  try{localStorage.removeItem(KP)}catch(e){}}
-let stT=null;
-function save(){me.at=Date.now();unsaved=true;schedulePush();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Save my answers to keep a copy.")}}
-const isMine=p=>!!me.name&&p.name.toLowerCase()===me.name.toLowerCase();
-function pair(){const L=loaded.length?loaded:remote.slice(0,2);if(L.length>=2)return[L[L.length-2],L[L.length-1]];if(L.length===1&&!isMine(L[0]))return[me,L[0]];return null}
-/* Online answers: answers/index.json lists the files in answers/. Same-site relative URLs only. */
-let remoteWrong=false,gateMsg="";
-async function fetchRemote(){
-  remote=[];remoteMsg="";remoteWrong=false;
-  try{
-    const r=await fetch("answers/index.json",{cache:"no-store"});if(!r.ok)throw new Error("none");
-    const ix=await r.json(),fl=Array.isArray(ix)?ix:ix&&ix.files;if(!Array.isArray(fl))throw new Error("bad index");
-    for(const f of fl.slice(0,10)){
-      if(typeof f!=="string"||!/^[\w.-]+\.json$/.test(f)||f==="index.json")continue;
-      try{const x=await fetch("answers/"+f,{cache:"no-store"});if(!x.ok)throw 0;remote.push(await parseFile(await x.text()))}
-      catch(e){if(e&&e.wrong){remoteWrong=true;break}remoteMsg+=" Could not read answers/"+f+".";}
-    }
-  }catch(e){}
-}
+let me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0};
+const KM="oq_me_v1";
+function load(){try{const m=sanitize(JSON.parse(localStorage.getItem(KM)));if(m){me=m;if(!me.t.length)me.t=DEF_ROWS.map(emptyRow)}}catch(e){}}
 function say(m){$("#st").textContent=m}
-const gstat=m=>{$("#gs").textContent=m};
-
-/* ---------- git sync: GitHub Contents API straight from the page (no server) ---------- */
-/* The token lives only in this browser's localStorage. It is sent only to api.github.com and never logged or shown. */
-const KG="oq_gh_v1",KT="oq_tok_v1",okRepo=s=>/^[\w.-]+\/[\w.-]+$/.test(s||""),okBr=s=>/^[\w][\w./-]*$/.test(s||"");
-let gh={repo:"LeviKinn/our-questionnaire",branch:"initial-upload"},TOK="",DEB=3000,pushT=null,pushing=false,unsaved=false,paused=false,polling=false,etag="",gcache={},liveAt="",liveErr="";
-function loadGh(){try{const g=JSON.parse(localStorage.getItem(KG)||"null");if(g&&okRepo(g.repo)&&okBr(g.branch))gh={repo:g.repo,branch:g.branch}}catch(e){}
-  try{TOK=localStorage.getItem(KT)||""}catch(e){}}
-const slug=n=>String(n||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
-const p2=n=>String(n).padStart(2,"0"),hm=d=>p2(d.getHours())+":"+p2(d.getMinutes()),hms=d=>hm(d)+":"+p2(d.getSeconds());
-const api=p=>"https://api.github.com/repos/"+gh.repo+"/contents/"+p,refQ=()=>"?ref="+encodeURIComponent(gh.branch);
-const gfetch=(url,o)=>{o=o||{};return fetch(url,{method:o.method||"GET",cache:"no-store",headers:Object.assign({"Authorization":"Bearer "+TOK,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},o.headers),body:o.body})};
-const errText=s=>s===401?"GitHub did not accept the token (wrong, expired or removed).":s===403||s===429?"GitHub refused: the token may lack Contents read and write, or a rate limit was hit.":s===404?"Repo, branch or folder not found, or the token has no access to this repo.":s===409||s===422?"GitHub reported a conflict.":"GitHub error "+s+".";
-const netErr=e=>e&&e.status?e:new Error("Could not reach GitHub. Check the connection.");
-async function getSha(path){
-  const r=await gfetch(api(path)+refQ());
-  if(r.status===404)return undefined;
-  if(!r.ok)throw Object.assign(new Error(errText(r.status)),{status:r.status});
-  return (await r.json()).sha;
-}
-const putFile=(path,content,sha,msg)=>gfetch(api(path),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg,content,branch:gh.branch,sha})});
-function schedulePush(){clearTimeout(pushT);pushT=null;if(TOK)pushT=setTimeout(pushNow,DEB)}
-async function pushNow(){
-  clearTimeout(pushT);pushT=null;
-  if(!TOK)return gstat("Saved on this device only. Add a GitHub token under Save to git to save online.");
-  const sl=slug(me.name);if(!sl)return gstat("Type your name (letters a-z) to save to git.");
-  if(!PW)return gstat("Waiting: type the shared password under Save to git (or unlock Compare) to save to git.");
-  if(pushing){unsaved=true;return}
-  pushing=true;unsaved=false;gstat("Saving…");
-  try{
-    const path="answers/"+sl+".json",text=JSON.stringify(await encryptPayload(me,PW),null,1)+"\n",content=b64(new TextEncoder().encode(text)),msg="Save answers ("+sl+")";
-    let r;
-    try{r=await putFile(path,content,await getSha(path),msg);
-      if(r.status===409||r.status===422)r=await putFile(path,content,await getSha(path),msg)}/* stale sha: refetch once and retry */
-    catch(e){throw netErr(e)}
-    if(!r.ok)throw new Error(errText(r.status));
-    gstat("Saved to git at "+hm(new Date()));
-  }catch(e){unsaved=true;gstat("Error: "+(e.message||"could not save to git"))}
-  pushing=false;
-}
-/* Poll answers/ with an ETag: an unchanged folder answers 304 and does not count against the rate limit. */
-async function pollGit(force){
-  if(!TOK||!PW||polling)return false;polling=true;
-  try{
-    const hd={};if(etag&&!force)hd["If-None-Match"]=etag;
-    let r;try{r=await gfetch(api("answers")+refQ(),{headers:hd})}catch(e){throw netErr(e)}
-    if(r.status===304){liveErr="";liveAt=hms(new Date());liveBar();return false}
-    if(!r.ok)throw new Error(errText(r.status));
-    const et=r.headers.get("ETag")||"",ls=await r.json();
-    if(!Array.isArray(ls))throw new Error("Unexpected answer from GitHub.");
-    const fl=ls.filter(f=>f&&f.type==="file"&&/^[\w.-]+\.json$/.test(f.name)&&f.name!=="example.json"&&f.name!=="index.json").slice(0,10);
-    const out=[],nc={};let changed=false,msg="";
-    for(const f of fl){
-      let c=gcache[f.name];
-      if(!c||c.sha!==f.sha){changed=true;
-        try{const x=await gfetch(api("answers/"+f.name)+refQ(),{headers:{"Accept":"application/vnd.github.raw+json"}});
-          if(!x.ok)throw new Error(errText(x.status));c={sha:f.sha,p:await parseFile(await x.text())}}
-        catch(e){if(e&&e.wrong){remoteWrong=true;return false}msg+=" Could not read answers/"+f.name+".";continue}}
-      nc[f.name]=c;out.push(c.p)}
-    if(Object.keys(nc).length!==Object.keys(gcache).length)changed=true;
-    gcache=nc;remote=out;remoteMsg=msg;etag=msg?"":et;liveErr="";liveAt=hms(new Date());liveBar();
-    return changed;
-  }catch(e){liveErr=e.message||"could not read from GitHub";liveBar();return false}
-  finally{polling=false}
-}
-const resetGit=()=>{etag="";gcache={}};
-function lockOut(){PW="";remote=[];remoteWrong=false;gateMsg=WRONG;resetGit();renderCmp()}
-async function refreshRemote(){
-  if(TOK){await pollGit(true);if(!liveErr)return}
-  if(!remoteWrong)await fetchRemote();/* no token, or GitHub failed: read the live site */
-}
-function rerender(){const y=window.scrollY;renderCmp();window.scrollTo(0,y)}/* the filter lives in `flt`, so it survives */
-async function tick(){
-  if(paused||tabNow!==2||!PW||!TOK)return;
-  const ch=await pollGit(false);
-  if(remoteWrong)lockOut();else if(ch)rerender()}
-function liveBar(){
-  const b=$("#live");b.replaceChildren();
-  if(tabNow!==2){b.hidden=true;return}b.hidden=false;
-  if(!TOK){b.textContent="Read-only: no GitHub token, so this compares the files published on the live site. Editing and live updates need a token (My answers > Save to git).";return}
-  if(!PW){b.textContent="Unlock to go live.";return}
-  const bt=h("button","act",paused?"Resume":"Pause");bt.type="button";bt.onclick=()=>{paused=!paused;liveBar();if(!paused)tick()};
-  b.append(h("span",0,liveErr?"Live error: "+liveErr:paused?"Live updates paused":liveAt?"Live, updated "+liveAt:"Live, connecting…")," ",bt);
-}
-setInterval(tick,10000);
-const nameMe=()=>NA,nameTh=()=>NB;
+function save(){me.at=Date.now();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Export JSON to keep a copy.")}}
 function put(id,p){me.a[id]=Object.assign({v:"",r:false,n:"",f:""},me.a[id],p);save()}
+
+/* ---------- exports (pure, also used by tests) ---------- */
+const ansText=(q,x)=>q.rk?(x.v&&okOrd(q,x.v)?x.v.split("|").join(" > "):""):(x.v||"");
+const fileName=(m,ext)=>"answers-"+(m.name||"me").replace(/[^\w-]+/g,"_")+"."+ext;
+function buildJson(m,now){
+  return{app:"our-questionnaire",name:m.name,date:(now||new Date()).toISOString(),
+    questions:Q.map(q=>{const x=m.a[q.id]||{};return{id:q.id,section:q.sec,question:q.t,answer:ansText(q,x),redLine:!!x.r,note:x.n||"",askRov:!!m.rov[q.id],familyNote:x.f||""}}),
+    weddingTable:m.t.map(r=>({aspect:r.a,myWorld:r.l,partnersWorld:r.p,ourChoice:r.o,askRov:!!r.r}))};
+}
+const csvCell=v=>{v=String(v==null?"":v);return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvRow=a=>a.map(csvCell).join(",");
+const yn=b=>b?"yes":"no";
+function buildCsv(m){
+  const L=[csvRow(["section","id","question","answer","red line","note","ask the Rov","family note"])];
+  Q.forEach(q=>{const x=m.a[q.id]||{};L.push(csvRow([q.sec,q.id,q.t,ansText(q,x),yn(x.r),x.n||"",yn(m.rov[q.id]),x.f||""]))});
+  L.push("",csvRow(["Wedding table: "+(m.name||"")]),csvRow(["aspect","my world","partner's world","our choice","ask the Rov"]));
+  m.t.forEach(r=>L.push(csvRow([r.a,r.l,r.p,r.o,yn(r.r)])));
+  return"\uFEFF"+L.join("\r\n")+"\r\n";
+}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportAs(kind){
+  if(!me.name){say("Please type your name at the top first.");window.scrollTo(0,0);return}
+  if(kind==="json")download(fileName(me,"json"),JSON.stringify(buildJson(me),null,2)+"\n","application/json");
+  else download(fileName(me,"csv"),buildCsv(me),"text/csv;charset=utf-8");
+  say("Exported "+fileName(me,kind)+". The file is in your downloads.");
+}
 
 /* ---------- form ---------- */
 function rank(q,m,box){
@@ -319,7 +186,6 @@ function renderForm(){
   const nb=h("div","box");nb.append(h("label","lbl","Your name (used in your file name)"));
   const ni=document.createElement("input");ni.type="text";ni.maxLength=60;ni.value=me.name;ni.placeholder="e.g. Levi";ni.autocomplete="given-name";
   ni.oninput=()=>{me.name=ni.value.trim();save()};nb.append(ni);f.append(nb);
-  f.append(gitBox());
   let last;
   Q.forEach(q=>{
     if(q.sec!==last){f.append(h("h2",0,q.sec));last=q.sec;
@@ -334,52 +200,18 @@ function renderForm(){
     n.oninput=()=>put(q.id,{n:n.value});
     d.append(o,rl,n);
     if(q.fam){const fl=h("label","lbl","How my family does it");const fa=document.createElement("textarea");fa.value=m.f||"";fa.placeholder="Describe the custom in my family or community (optional)";fa.oninput=()=>put(q.id,{f:fa.value});fl.append(fa);d.append(fl)}
+    const st=h("button","star"+(me.rov[q.id]?" on":""),(me.rov[q.id]?"★":"☆")+" Ask the Rov");st.type="button";st.setAttribute("aria-pressed",!!me.rov[q.id]);
+    st.onclick=()=>{if(me.rov[q.id])delete me.rov[q.id];else me.rov[q.id]=true;save();const on=!!me.rov[q.id];st.classList.toggle("on",on);st.textContent=(on?"★":"☆")+" Ask the Rov";st.setAttribute("aria-pressed",on)};d.append(st);
     f.append(d)});
   f.append(h("h2",0,"Wedding comparison table"));
-  f.append(h("p","note","Free-form. Fill in each world, what we choose together, and tick anything to ask a Rov. Add or remove rows as you like. It is included when you save your file."));
+  f.append(h("p","note","Free-form. Fill in each world, what we choose together, and tick anything to ask a Rov. Add or remove rows as you like. It is included when you export."));
   f.append(tableEl(me,true));
-  const sb=h("div","box");sb.append(h("h3",0,"Save my answers"));
-  sb.append(h("p","note","Saves one file with all your answers, red lines, notes, wedding table and Rov stars. Send it to your partner, then both of you load both files in the Compare tab. Nothing is uploaded."));
-  sb.append(h("p","note","The file is encrypted with a shared password, so people who open this public repository cannot read your answers. Type the password you and your partner agreed on. It is never stored. Use a long phrase (for example four or more random words): files in a public repository can be downloaded and guessed at offline, so a short or common password can be broken. Your name stays visible on the file."));
-  const mkp=(l)=>{const i=document.createElement("input");i.type="password";i.autocomplete="off";i.placeholder=l;i.setAttribute("aria-label",l);sb.append(i);return i};
-  const p1=mkp("Shared password (at least 10 characters)"),p2=mkp("Type the password again");
-  const b1=h("button","act pri","Save my answers (encrypted)");b1.type="button";b1.onclick=()=>saveFile(p1.value,p2.value).then(()=>{p1.value=p2.value=""});
-  const b2=h("button","act","Erase everything on this device");b2.type="button";b2.onclick=()=>{if(confirm("Erase your answers and loaded files from this device? Save your file first if you want to keep it.")){try{localStorage.removeItem(KM);localStorage.removeItem(KP)}catch(e){}me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0};loaded=[];renderForm();tab(1);say("Erased.")}};
-  const fr=h("div","flt");fr.append(b1,b2);sb.append(fr);f.append(sb);
-  const hb=h("div","box");hb.append(h("h3",0,"How to add my answers to the site"));
-  const ol=h("ol");["Press Save my answers. You get answers-<name>.json.","On GitHub, open the answers folder, choose Add file > Upload files, and upload it (or commit it with git).","Open answers/index.json, edit it, and add the file name to the list, for example {\"files\":[\"answers-levi.json\",\"answers-deeds.json\"]}.","When both names are listed, you and your partner open the Compare tab, type the shared password once, and see the comparison."].forEach(x=>ol.append(h("li",0,x)));
-  hb.append(ol,h("p","note","Public: this repository is public, so anyone can download the files in the answers folder. They are encrypted with your shared password, which protects against casual viewers only. A weak password can be guessed offline, so use a long phrase. File names and your names are not encrypted. For more privacy, skip publishing and send the file to your partner."));
-  f.append(hb);
-}
-function gitBox(){
-  const b=h("div","box noprint");b.id="gitbox";b.append(h("h3",0,"Save to git (optional, live)"));
-  b.append(h("p","note","With a GitHub token, your answers are encrypted and saved to answers/<your-name>.json in the repository about 3 seconds after you change something, and Compare updates live for both of you. Each save is a commit and shows in the repository history. The token stays in this browser only. Without a token you can still compare, but editing online needs one."));
-  const mk=(type,ph,val)=>{const i=document.createElement("input");i.type=type;i.placeholder=ph;i.setAttribute("aria-label",ph);i.autocomplete="off";if(val)i.value=val;b.append(i);return i};
-  const rp=mk("text","Repository (owner/name)",gh.repo),br=mk("text","Branch",gh.branch);
-  const tk=mk("password",TOK?"Token saved in this browser (type a new one to replace it)":"GitHub token (fine-grained, Contents: read and write)");
-  const pw=mk("password",PW?"Password set for this visit":"Shared password (kept in memory only)");
-  const act=(t,fn,c)=>{const x=h("button","act"+(c||""),t);x.type="button";x.onclick=fn;return x};
-  const ok=act("Save settings",()=>{
-    if(!okRepo(rp.value.trim())||!okBr(br.value.trim()))return gstat("Repository must look like owner/name, and the branch name must be valid.");
-    if(tk.value&&!/^[\w-]{20,255}$/.test(tk.value.trim()))return gstat("That does not look like a GitHub token.");
-    if(pw.value&&pw.value.length<10)return gstat("Please use a password of at least 10 characters.");
-    const g={repo:rp.value.trim(),branch:br.value.trim()};
-    try{localStorage.setItem(KG,JSON.stringify(g));if(tk.value)localStorage.setItem(KT,tk.value.trim())}catch(e){return gstat("Could not store settings in this browser.")}
-    if(g.repo!==gh.repo||g.branch!==gh.branch)resetGit();
-    gh=g;if(tk.value){TOK=tk.value.trim();resetGit()}if(pw.value){PW=pw.value;resetGit()}
-    tk.value=pw.value="";tk.placeholder="Token saved in this browser (type a new one to replace it)";if(PW)pw.placeholder="Password set for this visit";
-    gstat(TOK?"Settings saved. "+(PW?"Saving to git.":"Now type the shared password."):"Settings saved. No token yet.");
-    if(TOK&&PW)pushNow()},"  pri");
-  const now=act("Save to git now",()=>{if(pw.value&&pw.value.length>=10){PW=pw.value;pw.value="";pw.placeholder="Password set for this visit";resetGit()}pushNow()});
-  const fg=act("Forget token",()=>{try{localStorage.removeItem(KT)}catch(e){}TOK="";clearTimeout(pushT);resetGit();tk.value="";tk.placeholder="GitHub token (fine-grained, Contents: read and write)";gstat("Token forgotten on this device. Answers still save here.");liveBar()});
-  const fr=h("div","flt");fr.append(ok,now,fg);b.append(fr);return b;
-}
-async function saveFile(p1,p2){
-  if(!me.name){say("Please type your name at the top first.");window.scrollTo(0,0);return}
-  if(!p1||p1.length<10){say("Please type a password of at least 10 characters. A long phrase is safest.");return}
-  if(p1!==p2){say("The two passwords are not the same. Please type them again.");return}
-  try{download("answers-"+me.name.replace(/[^\w-]+/g,"_")+".json",JSON.stringify(await encryptPayload(me,p1),null,1));say("Saved an encrypted file. Send it to your partner or add it to the answers folder.")}
-  catch(e){say("Could not encrypt in this browser. Please try a current browser over https.")}
+  const sb=h("div","box noprint");sb.append(h("h3",0,"Export my answers"));
+  sb.append(h("p","note","Saves a file with all your answers, red lines, notes, wedding table and Rov stars. Nothing is uploaded: the file goes to your downloads."));
+  const b1=h("button","act pri","Export JSON"),b3=h("button","act","Export CSV"),b2=h("button","act","Erase everything on this device");
+  b1.type=b3.type=b2.type="button";b1.onclick=()=>exportAs("json");b3.onclick=()=>exportAs("csv");
+  b2.onclick=()=>{if(confirm("Erase your answers from this device? Export your file first if you want to keep it.")){try{localStorage.removeItem(KM)}catch(e){}me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0};renderForm();say("Erased.")}};
+  const fr=h("div","flt");fr.append(b1,b3,b2);sb.append(fr);f.append(sb);
 }
 
 function tableEl(m,edit){
@@ -396,132 +228,13 @@ function tableEl(m,edit){
   return w;
 }
 
-/* ---------- files ---------- */
-async function copy(text,msg){try{await navigator.clipboard.writeText(text);say(msg||"Copied.")}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();try{document.execCommand("copy");say(msg||"Copied.")}catch(_){say("Could not copy. Select the text and copy it by hand.")}ta.remove()}}
-function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function addLoaded(p){
-  const i=loaded.findIndex(x=>p.name&&x.name.toLowerCase()===p.name.toLowerCase());if(i>=0)loaded.splice(i,1);
-  loaded.push(p);while(loaded.length>2)loaded.shift();
-}
-async function loadFiles(files){
-  const bad=[];let ok=0;
-  for(const f of files){try{addLoaded(await parseFile(await f.text()));ok++}catch(e){bad.push(f.name+": "+e.message)}}
-  const pr=pair();
-  say((ok?"Loaded "+ok+" file"+(ok>1?"s":"")+". ":"")+bad.join(" ")+(ok&&!pr?" That file is your own. Now load your partner’s file.":""));
-  renderCmp();
-}
-
-/* ---------- compare ---------- */
-const OPEN=["“What is driving your answer here?”","“Can you tell me what this means to you, and where it comes from in your family?”","“What would feel respected for you here, and what would feel like losing something?”","“Is there a version of this where we each keep what matters most?”"];
-const OPEN_RED=["“Thank you for being clear about this. Help me understand what is underneath it.”","“What is the core of this for you? Is it the practice itself, or what it stands for?”"];
-const OPEN_ROV=["“Would it help to bring this to a Rov together and hear it from them?”"];
-function rovTxt(rows){
-  const ex=r=>r.s==="wait"&&!r.a.v&&!r.b.v?"(no answers yet)":"";
-  const line=(w,x,fam)=>"   "+w+": "+(x.v?x.v.split("|").join(" > "):"(no answer)")+(x.r?" [RED LINE]":"")+(x.n?" | Note: "+x.n:"")+(fam&&x.f?" | Family way: "+x.f:"");
-  const sel=rows.filter(r=>me.rov[r.q.id]);
-  let o="Questions for the Rov — "+nameMe()+" and "+nameTh()+"\n\n";
-  if(!sel.length)o+="(No items starred yet.)\n";
-  sel.forEach((r,i)=>{o+=(i+1)+". "+r.q.t+"\n"+line(nameMe(),r.a,r.q.fam)+"\n"+line(nameTh(),r.b,r.q.fam)+"\n\n"});
-  (pair()||[]).forEach((p,i)=>{const tr=p.t.filter(r=>r.r&&r.a);
-    if(tr.length){o+="From the wedding table of "+(i?NB:NA)+":\n";tr.forEach(r=>{o+="- "+r.a+" | Own world: "+(r.l||"-")+" | Partner’s world: "+(r.p||"-")+" | Our choice: "+(r.o||"-")+"\n"})}});
-  return o.trim();
-}
-function renderCmp(){
-  const c=$("#cmp");c.replaceChildren();liveBar();
-  if(!PW){
-    const g=h("div","box noprint");g.append(h("h3",0,"Unlock to compare"));
-    g.append(h("p","note","Type the shared password. It stays in this tab’s memory only and is forgotten when you close or reload the page."));
-    g.append(h("p","note","Honest note: encryption keeps casual viewers of this public repository out. It cannot stop someone from downloading the files and guessing passwords offline, so a long phrase matters."));
-    if(gateMsg)g.append(h("p","badge",gateMsg));
-    const pi=document.createElement("input");pi.type="password";pi.autocomplete="off";pi.setAttribute("aria-label","Shared password");pi.placeholder="Shared password";
-    const go=h("button","act pri","Unlock");go.type="button";
-    const run=async()=>{if(!pi.value)return;PW=pi.value;gateMsg="";go.disabled=true;say("Unlocking…");resetGit();await refreshRemote();
-      if(remoteWrong){PW="";remote=[];remoteWrong=false;gateMsg=WRONG}else if(unsaved&&TOK)pushNow();say("");renderCmp()};
-    go.onclick=run;pi.onkeydown=e=>{if(e.key==="Enter")run()};
-    g.append(pi,go);c.append(g);return;
-  }
-  const lb=h("div","box noprint");lb.append(h("h3",0,"Load answers"));
-  lb.append(h("p","note","Choose one or two files made with Save my answers. Pick both at once, or add them one at a time. If you load one file and it is not yours, it is compared with your answers. Encrypted files are opened with the password you typed. Older plain files also work. Nothing is uploaded. This is a fallback: if answers are published on this site (see How to add my answers), they show here automatically."));
-  const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.multiple=true;
-  fi.onchange=()=>{const fs=[...fi.files];fi.value="";if(fs.length)loadFiles(fs)};lb.append(fi);
-  if(loaded.length){lb.append(h("p","note","Loaded: "+loaded.map(p=>p.name||"(no name)").join(", ")));const rm=h("button","act","Remove loaded files");rm.type="button";rm.onclick=()=>{loaded=[];renderCmp()};lb.append(rm)}
-  if(!loaded.length&&remote.length)lb.append(h("p","note","Showing answers published on this site: "+remote.map(p=>p.name||"(no name)").join(", ")+(remote.length>2?". Only the first two are compared; load files below to choose.":".")+remoteMsg));
-  const lk=h("button","act","Lock");lk.type="button";lk.onclick=()=>{PW="";loaded=[];remote=[];resetGit();renderCmp()};lb.append(lk);
-  c.append(lb);
-  const P=pair();
-  if(!P){c.append(h("p","note",loaded.length?"The file you loaded is your own. Load your partner’s file to compare.":"No published answers found. Load two files, or one file from your partner, and the comparison appears here."));return}
-  NA=P[0].name||"Person 1";NB=P[1].name||"Person 2";if(NA.toLowerCase()===NB.toLowerCase()){NA+=" (1)";NB+=" (2)"}
-  const rows=cmpRows(P[0],P[1]),n=k=>rows.filter(r=>r.s===k).length;
-  const sum=h("div","sum");sum.append(h("b",0,n("same")+" the same, "+n("diff")+" different, "+n("red")+" red lines, "+n("wait")+" waiting for an answer."));c.append(sum);
-  if(view==="print"){renderPrint(c,rows,P);return}
-  const bars=h("div","sum");bars.append(h("b",0,"Agreement by section"));
-  S.forEach(s=>{const rr=rows.filter(r=>r.q.sec===s[0]),k=x=>rr.filter(r=>r.s===x).length,t=rr.length;
-    bars.append(h("div","who",s[0]+": "+k("same")+" of "+t+" the same"));
-    const bar=h("div","bar");[["s","same"],["d","diff"],["r","red"]].forEach(([cl,key])=>{const i=h("i",cl);i.style.width=(100*k(key)/t)+"%";bar.append(i)});bars.append(bar)});
-  c.append(bars);
-  const top=rows.filter(r=>r.s==="red").concat(rows.filter(r=>r.s==="diff")),tb=h("div","sum");
-  tb.append(h("b",0,"Top things to talk through"));
-  if(!top.length)tb.append(h("p","note","Nothing yet. Once you both answer, red lines come first, then differences."));
-  else{const ol=h("ol","top10");top.slice(0,10).forEach(r=>{const li=h("li",0,(r.s==="red"?"Red line: ":"")+r.q.t);ol.append(li)});tb.append(ol);if(top.length>10)tb.append(h("p","note","…and "+(top.length-10)+" more below."))}
-  c.append(tb);
-  const act=h("div","flt noprint");
-  const mk=(t,fn)=>{const b=h("button","act",t);b.type="button";b.onclick=fn;return b};
-  act.append(mk("Printable summary",()=>{view="print";renderCmp()}),mk("Export Rov list",()=>{const o=rovTxt(rows);const pre=$("#rovout");pre.hidden=false;pre.textContent=o;copy(o,"Rov list copied. It is also shown below.")}));
-  c.append(act);const pre=h("pre","out noprint");pre.id="rovout";pre.hidden=true;c.append(pre);
-  const fl=h("div","flt");
-  [["all","All"],["diff","Differences"],["red","Red lines"],["note","Notes"]].forEach(([k,l])=>{const b=h("button","f"+(flt===k?" on":""),l);b.type="button";b.onclick=()=>{flt=k;renderCmp()};fl.append(b)});
-  c.append(fl);
-  const pass=r=>flt==="all"||(flt==="diff"&&(r.s==="diff"||r.s==="red"))||(flt==="red"&&r.s==="red")||(flt==="note"&&(r.a.n||r.b.n||r.a.f||r.b.f));
-  let last;
-  rows.filter(pass).forEach((r,idx)=>{
-    if(r.q.sec!==last){c.append(h("h2",0,r.q.sec));last=r.q.sec}
-    const d=h("div","row "+r.s);
-    d.append(h("div","tag",{same:"Same",diff:"Different",red:"Red line to talk through",wait:"Waiting"}[r.s]),h("div","qt",r.q.t));
-    const cols=h("div","cols");
-    [[nameMe(),r.a],[nameTh(),r.b]].forEach(([w,x])=>{const e=h("div");e.append(h("div","who",w));
-      if(r.q.rk&&x.v){const ol=h("ol","ans");x.v.split("|").forEach(t=>ol.append(h("li",0,t)));e.append(ol)}else e.append(h("div","ans",x.v||"No answer yet"));
-      if(x.r)e.append(h("div","badge","Red line"));if(x.n)e.append(h("div","n",x.n));if(x.f)e.append(h("div","n","How their family does it: "+x.f));cols.append(e)});
-    d.append(cols);
-    if(r.s==="diff"||r.s==="red"){
-      const dt=document.createElement("details");dt.className="tp";dt.append(h("summary",0,"Talking points"));
-      const base=(r.s==="red"?OPEN_RED:OPEN)[idx%(r.s==="red"?OPEN_RED.length:OPEN.length)];
-      dt.append(h("p",0,"A neutral opener: "+base));
-      dt.append(h("p",0,"You each answered differently. Take turns: one speaks, the other repeats back what they heard before replying. Neither answer needs to win."));
-      if(r.s==="red")dt.append(h("p",0,"Someone marked this as a red line. Ask what it protects before looking for a middle ground."));
-      dt.append(h("p",0,"If you stay stuck: "+OPEN_ROV[0]));
-      d.append(dt);
-      const st=h("button","star"+(me.rov[r.q.id]?" on":""),(me.rov[r.q.id]?"★":"☆")+" Ask the Rov");st.type="button";st.setAttribute("aria-pressed",!!me.rov[r.q.id]);
-      st.onclick=()=>{if(me.rov[r.q.id])delete me.rov[r.q.id];else me.rov[r.q.id]=true;save();renderCmp()};d.append(st);
-    }
-    c.append(d)});
-}
-function renderPrint(c,rows,P){
-  const bk=h("button","act noprint","← Back to comparison");bk.type="button";bk.onclick=()=>{view="list";renderCmp()};
-  const pr=h("button","act pri noprint","Print or save as PDF");pr.type="button";pr.onclick=()=>window.print();
-  c.append(h("div","flt noprint"));c.lastChild.append(bk,pr);
-  c.append(h("h2",0,"Summary: "+nameMe()+" and "+nameTh()));
-  const items=rows.filter(r=>r.s==="red"||r.s==="diff"||me.rov[r.q.id]);
-  if(!items.length)c.append(h("p","note","No differences or red lines to list."));
-  items.forEach(r=>{const d=h("div","row "+r.s);
-    d.append(h("div","tag",{same:"Same",diff:"Different",red:"Red line",wait:"Waiting"}[r.s]+(me.rov[r.q.id]?" · Ask the Rov":"")),h("div","qt",r.q.t));
-    [[nameMe(),r.a],[nameTh(),r.b]].forEach(([w,x])=>d.append(h("div",0,w+": "+(x.v?x.v.split("|").join(" > "):"no answer")+(x.r?" (red line)":"")+(x.n?" — "+x.n:"")+(x.f?" — family: "+x.f:""))));
-    c.append(d)});
-  P.forEach((p,i)=>{const tr=p.t.filter(r=>r.a&&(r.l||r.p||r.o));
-    if(tr.length){c.append(h("h2",0,"Wedding table: "+(i?NB:NA)));c.append(tableEl({t:tr},false))}});
-}
-
-/* ---------- tabs and theme ---------- */
-function tab(k){tabNow=k;
-  $("#t1").classList.toggle("on",k===1);$("#t2").classList.toggle("on",k===2);
-  $("#form").hidden=k!==1;$("#cmp").hidden=k!==2;
-  if(k===2){view="list";renderCmp()}else liveBar()}
-$("#t1").onclick=()=>tab(1);$("#t2").onclick=()=>tab(2);
+/* ---------- theme ---------- */
 $("#theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("oq_theme",r.dataset.theme)}catch(e){}};
 try{const th=localStorage.getItem("oq_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
 
 /* ---------- start ---------- */
-if(typeof module!=="undefined")module.exports={sanitize,parseFile,cmpRows,Q,okOrd};
-load();loadGh();renderForm();
+if(typeof module!=="undefined")module.exports={sanitize,buildJson,buildCsv,Q,okOrd};
+load();renderForm();
 say(me.at?"Your answers are saved on this device.":"Your answers save automatically on this device only.");
 </script>
 </body>
