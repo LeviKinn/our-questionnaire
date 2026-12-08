@@ -10,7 +10,6 @@ const btn=t=>[...d.querySelectorAll("button")].find(b=>b.textContent.trim().star
 const txt=b=>new Promise(r=>{const f=new w.FileReader();f.onload=()=>r(f.result);f.readAsText(b)});
 const type=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event("input",{bubbles:true}))};
 (async()=>{
-  assert(!/Compare/.test($("body").textContent.replace(/Wedding comparison table|compare how/g,"")),"no Compare");
   assert(btn("Export JSON")&&btn("Export CSV"));
   type($("#form input[type=text]"),"Lévi, \"Q\"");
   // answer: q b1 option, red line, note with comma/quote/newline, star

@@ -13,6 +13,14 @@ One file, `index.html`. No server, no build, no account. Open it, or put it on a
    - `answers-<name>.csv`: UTF-8 with BOM, so Excel opens it correctly. One row per question (section, id, question, answer, red line, note, ask the Rov, family note). The wedding table follows as a second block after a blank line. Commas, quotes and line breaks are escaped.
 4. Rank questions are exported as `first > second > third`.
 
+## Compare (offline, from files)
+
+1. **She exports.** She answers, presses **Export JSON**, and sends you the `answers-<name>.json` file (message, email, anything).
+2. **You import.** Open the **Compare** tab. Press **Import answers** and pick her file (or both files at once). Press **Use my current answers** to use your own as the other side.
+3. **Read and talk.** You get counts (same / different / red line / waiting), agreement per section, a "things to talk through" list (red lines first), side-by-side answers with notes and family text, rank questions as ordered lists, the wedding table side by side, and a neutral talking point for each difference. Filters: all, differences, red lines, Rov-starred. **Print** gives a clean printout. **Copy Rov list** copies starred items with both answers.
+
+Imported files stay in memory only: not stored, not uploaded. **Clear imports** drops them. A file that is not an export from this app gets a friendly error. Unknown fields are ignored.
+
 **Erase everything on this device** clears the saved answers. Export first if you want a copy.
 
 ## Privacy
@@ -22,3 +30,5 @@ Nothing leaves the device unless you export a file. The page makes no network re
 ## Test
 
 `NODE_PATH=<folder containing node_modules/jsdom> node test/export.test.js` loads the page in jsdom, fills in answers (with commas, quotes, line breaks and Hebrew), clicks both export buttons and checks the JSON and CSV.
+
+`node test/compare.test.js` (same `NODE_PATH`) imports two sample exports and checks counts, rank handling, filters, Rov list, bad files, clearing, and that no network call is made.

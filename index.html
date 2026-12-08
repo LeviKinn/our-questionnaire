@@ -38,21 +38,42 @@ ol.ans{margin:4px 0 0;padding-left:1.4em}
 .star{font:inherit;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:3px 10px;cursor:pointer;margin-top:6px}.star.on{background:var(--warn);color:#fff;border-color:var(--warn)}
 .tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl td,.tbl th{border:1px solid var(--line);padding:4px;vertical-align:top}.tbl input[type=text]{margin:0;padding:5px}
 .tblw{overflow-x:auto}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.sd{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);min-width:0;overflow-wrap:anywhere}
+.sd h4{margin:0 0 4px;font-size:.9rem;color:var(--muted)}.sd p{margin:4px 0}
+.chip{display:inline-block;font-size:.78rem;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:middle}
+.c-same{color:var(--ok)}.c-diff{color:var(--warn)}.c-red{color:var(--red)}.c-wait{color:var(--muted)}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.cnt div{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);text-align:center}.cnt b{display:block;font-size:1.5rem}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok)}
+.tp{font-style:italic;color:var(--muted);margin:8px 0 0}
+input[type=file]{font:inherit;font-size:.92rem;max-width:100%}
 [hidden]{display:none!important}
 @media print{
- body{background:#fff;color:#000}.noprint{display:none!important}
+ body{background:#fff;color:#000}.noprint{display:none!important}.cg{grid-template-columns:1fr 1fr}.q,.sd{break-inside:avoid}.sd{background:#fff}
  }
 </style>
 </head>
 <body>
 <main>
 <div class="top"><div><h1>Our Questionnaire</h1></div><button id="theme" class="act noprint" type="button" title="Switch light/dark">◐ Theme</button></div>
-<p class="sub">A form to work through together. Each of us answers separately and flags any red lines. Then we export our answers and talk them through.</p>
-<div class="quote">“The ways of the Torah are ways of pleasantness and peace… nothing is more praiseworthy than peace, the vessel for all blessings.” And: consult an Orthodox Rov, who can “explain all the details personally and orally.”<small>From a letter from the Rebbe (excerpt)</small></div>
-<p class="note">The goal is not trade-offs. It is to choose what we each want for the family we are building, and find the middle ground where we grow, not shrink.</p>
-<p class="note"><b>Private by design:</b> this page has no server and sends nothing anywhere. Your answers stay on this device (browser storage). Nothing leaves the device unless you export a file.</p>
-<p class="note" id="st" role="status"></p>
+<p class="sub noprint">A form to work through together. Each of us answers separately and flags any red lines. Then we export our answers and talk them through.</p>
+<div class="quote noprint">“The ways of the Torah are ways of pleasantness and peace… nothing is more praiseworthy than peace, the vessel for all blessings.” And: consult an Orthodox Rov, who can “explain all the details personally and orally.”<small>From a letter from the Rebbe (excerpt)</small></div>
+<p class="note noprint">The goal is not trade-offs. It is to choose what we each want for the family we are building, and find the middle ground where we grow, not shrink.</p>
+<p class="note noprint"><b>Private by design:</b> this page has no server and sends nothing anywhere. Your answers stay on this device (browser storage). Nothing leaves the device unless you export a file.</p>
+<p class="note noprint" id="st" role="status"></p>
+<div class="tabs noprint" role="tablist"><button type="button" id="tabQ" class="on" role="tab" aria-selected="true">Questionnaire</button><button type="button" id="tabC" role="tab" aria-selected="false">Compare</button></div>
 <div id="form"></div>
+<div id="cmp" hidden>
+<div class="box noprint">
+<h3>Import answers</h3>
+<p class="note">Pick the answers file(s) made with Export JSON, one at a time or two together. Or use your own current answers as one side. Files are read in this page only: nothing is stored, uploaded or sent.</p>
+<input type="file" id="cfile" accept=".json,application/json" multiple aria-label="Import answers">
+<div class="flt"><button type="button" class="act" id="cmine">Use my current answers</button><button type="button" class="act" id="cclear">Clear imports</button></div>
+<div id="cmsg" class="note" role="status"></div>
+</div>
+<div id="cout"></div>
+</div>
 </main>
 <script>
 "use strict";
@@ -228,12 +249,149 @@ function tableEl(m,edit){
   return w;
 }
 
+/* ---------- compare (from files; held in memory only) ---------- */
+const QBY=new Map(Q.map(q=>[q.id,q]));
+const MAXF=2e6,BADF="This does not look like a file exported from this questionnaire. Please pick an answers file made with Export JSON.";
+function parseExport(o){
+  if(!o||typeof o!=="object"||Array.isArray(o)||o.app!=="our-questionnaire"||!Array.isArray(o.questions))throw new Error(BADF);
+  const s=(x,n)=>typeof x==="string"?x.slice(0,n):"",a={},rov={};let known=0;
+  o.questions.forEach(x=>{
+    const q=x&&typeof x==="object"?QBY.get(x.id):null;if(!q)return;known++;
+    let v=s(x.answer,600);
+    if(q.rk){const p=v.split(" > ");v=p.length===q.o.length&&new Set(p).size===p.length&&p.every(z=>q.o.includes(z))?p:[]}
+    a[q.id]={v,r:x.redLine===true,n:s(x.note,2000),f:s(x.familyNote,2000)};
+    if(x.askRov===true)rov[q.id]=true});
+  if(!known)throw new Error(BADF);
+  const t=Array.isArray(o.weddingTable)?o.weddingTable.slice(0,60).filter(r=>r&&typeof r==="object").map(r=>({a:s(r.aspect,200),l:s(r.myWorld,1000),p:s(r.partnersWorld,1000),o:s(r.ourChoice,1000),r:r.askRov===true})):[];
+  return{name:s(o.name,60).trim(),a,t,rov};
+}
+const NONE={v:"",r:false,n:"",f:""};
+const cAns=(q,z)=>q.rk?z.v.join(" > "):z.v;
+const cHas=(q,z)=>q.rk?z.v.length>0:z.v.trim()!=="";
+function compareSides(A,B){
+  return Q.map(q=>{
+    const x=A.a[q.id]||NONE,y=B.a[q.id]||NONE,ax=cHas(q,x),ay=cHas(q,y);
+    const differ=ax&&ay&&cAns(q,x).trim()!==cAns(q,y).trim(),red=x.r||y.r;
+    return{q,x,y,ax,ay,differ,red,sx:!!A.rov[q.id],sy:!!B.rov[q.id],star:!!(A.rov[q.id]||B.rov[q.id]),
+      status:red?"red":(!ax||!ay)?"wait":differ?"diff":"same"}});
+}
+function tableRows(A,B){
+  const k=r=>r.a.trim().toLowerCase(),has=r=>r&&(r.l||r.p||r.o||r.r),m=new Map();
+  A.t.forEach(r=>{if(has(r)&&!m.has(k(r)))m.set(k(r),{aspect:r.a.trim()||"(no title)",x:r,y:null})});
+  B.t.forEach(r=>{if(!has(r))return;const e=m.get(k(r));if(e&&!e.y)e.y=r;else if(!e)m.set(k(r),{aspect:r.a.trim()||"(no title)",x:null,y:r})});
+  return[...m.values()].map(e=>Object.assign(e,{star:!!((e.x&&e.x.r)||(e.y&&e.y.r))}));
+}
+function sideNames(A,B){let a=A.name||(A.mine?"Me":"Person 1"),b=B.name||(B.mine?"Me":"Person 2");if(a===b){a+=" (1)";b+=" (2)"}return[a,b]}
+const OPEN=["We answered this differently. Could each of us say what is behind our answer, and listen before replying?","What would a good result here look like for each of us? Where do our answers already overlap?","What does each of us need from this, and where could we each be flexible?"];
+function opener(i,n,k){
+  if(i.red){const w=[i.x.r&&n[0],i.y.r&&n[1]].filter(Boolean).join(" and ");return w+" marked this as a red line. Before comparing answers, could they say what is behind it and what would help it feel respected?"}
+  return OPEN[k%OPEN.length];
+}
+function buildRovList(A,B){
+  const n=sideNames(A,B),L=["Questions for the Rov",""];let c=0;
+  const line=(nm,t,z)=>"  "+nm+": "+t+(z.r?" [red line]":"")+(z.n?" | Note: "+z.n:"")+(z.f?" | Family: "+z.f:"");
+  compareSides(A,B).filter(i=>i.star).forEach(i=>{c++;
+    L.push(i.q.sec+": "+i.q.t,line(n[0],i.ax?cAns(i.q,i.x):"(no answer yet)",i.x),line(n[1],i.ay?cAns(i.q,i.y):"(no answer yet)",i.y),"")});
+  tableRows(A,B).filter(r=>r.star).forEach(r=>{c++;L.push("Wedding table: "+r.aspect);
+    [[n[0],r.x],[n[1],r.y]].forEach(([nm,z])=>L.push("  "+nm+": "+(z?"my world: "+z.l+" | partner's world: "+z.p+" | our choice: "+z.o+(z.r?" [ask the Rov]":""):"(no row)")));L.push("")});
+  return{text:L.join("\n").trim()+"\n",count:c};
+}
+let sides=[],flt="all";
+const FL=[["all","All"],["diff","Differences"],["red","Red lines"],["rov","Rov-starred"]];
+function cmsg(list,bad){const e=$("#cmsg");e.replaceChildren();[].concat(list).forEach(m=>e.append(h("div",bad?"badge":"",m)))}
+function addSide(p,mine){if(sides.length>=2)throw new Error("Two people are already loaded. Press Clear imports to start over.");p.mine=!!mine;sides.push(p)}
+const readText=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error("could not be read."));r.readAsText(f)});
+async function importFiles(files){
+  const bad=[];let n=0;
+  for(const f of files){
+    try{
+      if(f.size>MAXF)throw new Error("is too large to be an answers file.");
+      let o;try{o=JSON.parse(await readText(f))}catch(e){throw e instanceof SyntaxError?new Error("is not a valid JSON file."):e}
+      addSide(parseExport(o));n++;
+    }catch(e){bad.push("“"+f.name+"”: "+e.message)}}
+  const ok=[];if(n)ok.push("Loaded "+n+" file"+(n>1?"s":"")+".");
+  cmsg(ok.concat(bad),false);if(bad.length)$("#cmsg").append(h("div","note","Nothing was stored. Wrong or extra files were skipped."));
+  renderCmp();
+}
+function copyText(t){
+  const fb=()=>{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();return ok};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true,()=>fb())}catch(e){}
+  return Promise.resolve(fb());
+}
+function sideEl(nm,q,z,ok,star){
+  const d=h("div","sd");d.append(h("h4",0,nm));
+  if(!ok)d.append(h("p","note","No answer yet"));
+  else if(q.rk){const ol=h("ol","ans");z.v.forEach(x=>ol.append(h("li",0,x)));d.append(ol)}
+  else d.append(h("p",0,z.v));
+  if(z.r)d.append(h("p","badge","Red line"));
+  if(star)d.append(h("p","note","★ Ask the Rov"));
+  if(z.n)d.append(h("p","note","Note: "+z.n));
+  if(z.f)d.append(h("p","note","How their family does it: "+z.f));
+  return d;
+}
+const CL={same:"Same",diff:"Different",red:"Red line",wait:"Waiting"};
+function renderCmp(){
+  const out=$("#cout");out.replaceChildren();
+  if(sides.length<2){out.append(h("p","note",(sides.length?"Loaded: "+(sides[0].name||"one person")+". ":"")+"Load two people’s answers to compare. Steps: import her file, press “Use my current answers”, then read the comparison."));return}
+  const A=sides[0],B=sides[1],n=sideNames(A,B),items=compareSides(A,B),cnt={same:0,diff:0,red:0,wait:0};
+  items.forEach(i=>cnt[i.status]++);
+  const top=h("div","box");top.append(h("h2",0,"Comparison: "+n[0]+" and "+n[1]));
+  const cn=h("div","cnt");[["same","Same"],["diff","Different"],["red","Red line"],["wait","Waiting"]].forEach(([k,l])=>{const c=h("div","c-"+k);c.append(h("b",0,String(cnt[k])),h("span",0,l));cn.append(c)});
+  top.append(cn);out.append(top);
+  const sc=h("div","box");sc.append(h("h3",0,"Agreement by section"));
+  S.forEach(s=>{const its=items.filter(i=>i.q.sec===s[0]),c={same:0,diff:0,red:0,wait:0};its.forEach(i=>c[i.status]++);
+    const p=h("div");p.append(h("div",0,s[0]+": "+c.same+" same · "+c.diff+" different · "+c.red+" red line · "+c.wait+" waiting"));
+    const b=h("div","bar"),f=document.createElement("i");f.style.width=Math.round(100*c.same/Math.max(its.length,1))+"%";b.setAttribute("aria-hidden","true");b.append(f);p.append(b);sc.append(p)});
+  out.append(sc);
+  const tt=items.filter(i=>i.status==="red").concat(items.filter(i=>i.status==="diff")),tb=h("div","box");
+  tb.append(h("h3",0,"Things to talk through"));
+  if(!tt.length)tb.append(h("p","note","Nothing to talk through yet."));
+  else{const ol=h("ol");tt.forEach(i=>{const li=h("li"),a=h("a",0,i.q.t);a.href="#c-"+i.q.id;li.append(a,h("span","chip c-"+i.status,CL[i.status]));ol.append(li)});tb.append(ol)}
+  out.append(tb);
+  const bar=h("div","flt noprint");
+  FL.forEach(([k,l])=>{const b=h("button","f"+(flt===k?" on":""),l);b.type="button";b.onclick=()=>{flt=k;renderCmp()};bar.append(b)});
+  const pr=h("button","act","Print"),cp=h("button","act","Copy Rov list");pr.type=cp.type="button";
+  pr.onclick=()=>window.print();
+  cp.onclick=()=>{const r=buildRovList(A,B);if(!r.count){cmsg("No items are starred for the Rov.");return}
+    copyText(r.text).then(ok=>cmsg(ok?"Copied "+r.count+" item"+(r.count>1?"s":"")+" for the Rov.":"Could not copy. Your browser blocked it.",!ok))};
+  bar.append(pr,cp);out.append(bar);
+  const keep=i=>flt==="all"||(flt==="diff"&&i.differ)||(flt==="red"&&i.red)||(flt==="rov"&&i.star);
+  let last,k=0,shown=0;
+  items.filter(keep).forEach(i=>{shown++;
+    if(i.q.sec!==last){out.append(h("h2",0,i.q.sec));last=i.q.sec}
+    const d=h("div","q");d.id="c-"+i.q.id;const t=h("p","qt",i.q.t);t.append(h("span","chip c-"+i.status,CL[i.status]));d.append(t);
+    const g=h("div","cg");g.append(sideEl(n[0],i.q,i.x,i.ax,i.sx),sideEl(n[1],i.q,i.y,i.ay,i.sy));d.append(g);
+    if(i.status==="red"||i.status==="diff")d.append(h("p","tp","Talking point: "+opener(i,n,k++)));
+    out.append(d)});
+  if(!shown)out.append(h("p","note","No questions match this filter."));
+  if(flt==="all"||flt==="rov"){
+    const rows=tableRows(A,B).filter(r=>flt==="all"||r.star);
+    if(rows.length){out.append(h("h2",0,"Wedding table"));
+      rows.forEach(r=>{const d=h("div","q");d.append(h("p","qt",r.aspect));const g=h("div","cg");
+        [[n[0],r.x],[n[1],r.y]].forEach(([nm,z])=>{const s=h("div","sd");s.append(h("h4",0,nm));
+          if(!z)s.append(h("p","note","No row"));
+          else{s.append(h("p",0,"My world: "+z.l),h("p",0,"Partner’s world: "+z.p),h("p",0,"Our choice: "+z.o));if(z.r)s.append(h("p","note","★ Ask the Rov"))}
+          g.append(s)});d.append(g);out.append(d)})}}
+}
+function showTab(c){
+  $("#form").hidden=c;$("#cmp").hidden=!c;
+  $("#tabQ").classList.toggle("on",!c);$("#tabC").classList.toggle("on",c);
+  $("#tabQ").setAttribute("aria-selected",String(!c));$("#tabC").setAttribute("aria-selected",String(c));
+  if(c)renderCmp();
+}
+$("#tabQ").onclick=()=>showTab(false);$("#tabC").onclick=()=>showTab(true);
+$("#cfile").onchange=e=>{const fs=[...e.target.files];try{e.target.value=""}catch(x){}importFiles(fs)};
+$("#cmine").onclick=()=>{
+  try{if(sides.some(s=>s.mine))throw new Error("Your current answers are already loaded.");addSide(parseExport(buildJson(me)),true);cmsg("Your current answers are loaded.")}
+  catch(e){cmsg(e.message,true)}renderCmp()};
+$("#cclear").onclick=()=>{sides=[];flt="all";cmsg("Imports cleared. Nothing was stored.");renderCmp()};
+
 /* ---------- theme ---------- */
 $("#theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("oq_theme",r.dataset.theme)}catch(e){}};
 try{const th=localStorage.getItem("oq_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
 
 /* ---------- start ---------- */
-if(typeof module!=="undefined")module.exports={sanitize,buildJson,buildCsv,Q,okOrd};
+if(typeof module!=="undefined")module.exports={sanitize,buildJson,buildCsv,Q,okOrd,parseExport,compareSides,buildRovList};
 load();renderForm();
 say(me.at?"Your answers are saved on this device.":"Your answers save automatically on this device only.");
 </script>
