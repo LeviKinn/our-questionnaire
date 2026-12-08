@@ -1,6 +1,6 @@
 /* Run: NODE_PATH=<folder containing node_modules/jsdom> node test/export.test.js */
 const {JSDOM}=require("jsdom"),fs=require("fs"),path=require("path"),assert=require("assert");
-const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"..","src","app.html"),"utf8");
 const dom=new JSDOM(html,{runScripts:"dangerously",url:"https://example.test/",pretendToBeVisual:true,
   beforeParse(w){w.__dl=[];w.URL.createObjectURL=b=>{w.__dl.push({blob:b});return"blob:x"};w.URL.revokeObjectURL=()=>{};
     w.HTMLAnchorElement.prototype.click=function(){w.__dl[w.__dl.length-1].name=this.download};

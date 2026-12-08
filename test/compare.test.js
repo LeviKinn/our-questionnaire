@@ -1,6 +1,6 @@
-﻿/* Run: NODE_PATH=<folder containing node_modules/jsdom> node test/compare.test.js */
+/* Run: NODE_PATH=<folder containing node_modules/jsdom> node test/compare.test.js */
 const {JSDOM}=require("jsdom"),fs=require("fs"),path=require("path"),assert=require("assert");
-const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"..","src","app.html"),"utf8");
 let net=0;
 const dom=new JSDOM(html,{runScripts:"dangerously",url:"https://example.test/",pretendToBeVisual:true,
   beforeParse(w){const t=()=>{net++;throw new Error("no network allowed")};w.fetch=t;w.XMLHttpRequest=t;w.WebSocket=t;w.EventSource=t;

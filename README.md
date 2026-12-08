@@ -2,7 +2,7 @@
 
 A questionnaire for two people building a home together. Each person answers on their own device, then you export your answers and talk them through together.
 
-One file, `index.html`. No server, no build, no account. Open it, or put it on any static host (GitHub Pages, Netlify Drop).
+One published file, `index.html` (locked, see below). No server, no account. Put it on any static host (GitHub Pages, Netlify Drop).
 
 ## How to use
 
@@ -25,6 +25,21 @@ Imported files stay in memory only: not stored, not uploaded. **Clear imports** 
 
 **Erase everything on this device** clears the saved answers. Export first if you want a copy.
 
+## Password lock and rebuilding
+
+The published `index.html` is a lock screen plus the whole app encrypted (PBKDF2-SHA256, 600000 iterations, random salt, then AES-256-GCM, random IV). The questions are not readable in the page source. The password is asked in the browser, used to decrypt in memory, and never stored (not in localStorage, not in a file).
+
+The readable app lives only in `src/app.html` on the owner's computer. `src/` is in `.gitignore` and is never committed. To change the app or the password, edit `src/app.html` and rebuild:
+
+```
+# PowerShell
+$env:OQ_PASS = "<the password>"; node build.js; Remove-Item Env:OQ_PASS
+# bash
+OQ_PASS='<the password>' node build.js
+```
+
+`build.js` needs only Node (built-in `crypto`). It reads the password from `OQ_PASS` and writes `index.html`. Commit `index.html`, never `src/`. Note: git history from before the lock still contains the readable app.
+
 ## Privacy
 
 Nothing leaves the device unless you export a file. The page makes no network requests. Answers live in this browser only, so export a copy if you switch device or clear browser data.
@@ -32,5 +47,7 @@ Nothing leaves the device unless you export a file. The page makes no network re
 ## Test
 
 `NODE_PATH=<folder containing node_modules/jsdom> node test/export.test.js` loads the page in jsdom, fills in answers (with commas, quotes, line breaks and Hebrew), clicks both export buttons and checks the JSON and CSV.
+
+The tests read the local `src/app.html`, so they run only on the owner's computer. `node test/lock.test.js` builds with a dummy password, checks that the locked file leaks no question text, tests a wrong password and the decrypt round trip, and checks `src/` is not tracked.
 
 `node test/compare.test.js` (same `NODE_PATH`) imports two sample exports and checks counts, rank handling, filters, Rov list, bad files, clearing, and that no network call is made.
