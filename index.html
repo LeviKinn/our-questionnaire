@@ -63,9 +63,11 @@ pre.out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
 <p class="sub">A form to work through together. Each of us answers separately, flags any red lines, then we compare side by side to find the differences and face them.</p>
 <div class="quote">“The ways of the Torah are ways of pleasantness and peace… nothing is more praiseworthy than peace, the vessel for all blessings.” And: consult an Orthodox Rov, who can “explain all the details personally and orally.”<small>From a letter from the Rebbe (excerpt)</small></div>
 <p class="note">The goal is not trade-offs. It is to choose what we each want for the family we are building, and find the middle ground where we grow, not shrink.</p>
-<p class="note"><b>Private by design:</b> this page has no server. Your answers stay on this device (browser storage) and are never uploaded. They leave only if you save an encrypted file and send it yourself, or add it to the public answers folder.</p>
+<p class="note"><b>Private by design:</b> this page has no server. Your answers stay on this device (browser storage) unless you choose to share them. They leave only as an encrypted file: either one you send yourself, or one saved to the public repository when you add a GitHub token under Save to git.</p>
 <ol class="note" id="steps" style="margin:.4em 0;padding-left:1.4em"><li><b>Answer</b> here, under your name.</li><li><b>Save file</b> (Save my answers) and send it to your partner.</li><li><b>Load both files</b> in the Compare tab.</li></ol>
 <p class="note" id="st"></p>
+<p class="note" id="gs" role="status"></p>
+<div class="note noprint" id="live" hidden></div>
 <div class="tabs noprint"><button id="t1" class="on" type="button">My answers</button><button id="t2" type="button">Compare</button></div>
 <div id="form"></div>
 <div id="cmp" hidden></div>
@@ -191,7 +193,7 @@ const KM="oq_me_v1",KP="oq_loaded_v1";
 function load(){try{const m=sanitize(JSON.parse(localStorage.getItem(KM)));if(m){me=m;if(!me.t.length)me.t=DEF_ROWS.map(emptyRow)}}catch(e){}
   try{localStorage.removeItem(KP)}catch(e){}}
 let stT=null;
-function save(){me.at=Date.now();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Save my answers to keep a copy.")}}
+function save(){me.at=Date.now();unsaved=true;schedulePush();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Save my answers to keep a copy.")}}
 const isMine=p=>!!me.name&&p.name.toLowerCase()===me.name.toLowerCase();
 function pair(){const L=loaded.length?loaded:remote.slice(0,2);if(L.length>=2)return[L[L.length-2],L[L.length-1]];if(L.length===1&&!isMine(L[0]))return[me,L[0]];return null}
 /* Online answers: answers/index.json lists the files in answers/. Same-site relative URLs only. */
@@ -209,6 +211,91 @@ async function fetchRemote(){
   }catch(e){}
 }
 function say(m){$("#st").textContent=m}
+const gstat=m=>{$("#gs").textContent=m};
+
+/* ---------- git sync: GitHub Contents API straight from the page (no server) ---------- */
+/* The token lives only in this browser's localStorage. It is sent only to api.github.com and never logged or shown. */
+const KG="oq_gh_v1",KT="oq_tok_v1",okRepo=s=>/^[\w.-]+\/[\w.-]+$/.test(s||""),okBr=s=>/^[\w][\w./-]*$/.test(s||"");
+let gh={repo:"LeviKinn/our-questionnaire",branch:"initial-upload"},TOK="",DEB=3000,pushT=null,pushing=false,unsaved=false,paused=false,polling=false,etag="",gcache={},liveAt="",liveErr="";
+function loadGh(){try{const g=JSON.parse(localStorage.getItem(KG)||"null");if(g&&okRepo(g.repo)&&okBr(g.branch))gh={repo:g.repo,branch:g.branch}}catch(e){}
+  try{TOK=localStorage.getItem(KT)||""}catch(e){}}
+const slug=n=>String(n||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+const p2=n=>String(n).padStart(2,"0"),hm=d=>p2(d.getHours())+":"+p2(d.getMinutes()),hms=d=>hm(d)+":"+p2(d.getSeconds());
+const api=p=>"https://api.github.com/repos/"+gh.repo+"/contents/"+p,refQ=()=>"?ref="+encodeURIComponent(gh.branch);
+const gfetch=(url,o)=>{o=o||{};return fetch(url,{method:o.method||"GET",cache:"no-store",headers:Object.assign({"Authorization":"Bearer "+TOK,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},o.headers),body:o.body})};
+const errText=s=>s===401?"GitHub did not accept the token (wrong, expired or removed).":s===403||s===429?"GitHub refused: the token may lack Contents read and write, or a rate limit was hit.":s===404?"Repo, branch or folder not found, or the token has no access to this repo.":s===409||s===422?"GitHub reported a conflict.":"GitHub error "+s+".";
+const netErr=e=>e&&e.status?e:new Error("Could not reach GitHub. Check the connection.");
+async function getSha(path){
+  const r=await gfetch(api(path)+refQ());
+  if(r.status===404)return undefined;
+  if(!r.ok)throw Object.assign(new Error(errText(r.status)),{status:r.status});
+  return (await r.json()).sha;
+}
+const putFile=(path,content,sha,msg)=>gfetch(api(path),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg,content,branch:gh.branch,sha})});
+function schedulePush(){clearTimeout(pushT);pushT=null;if(TOK)pushT=setTimeout(pushNow,DEB)}
+async function pushNow(){
+  clearTimeout(pushT);pushT=null;
+  if(!TOK)return gstat("Saved on this device only. Add a GitHub token under Save to git to save online.");
+  const sl=slug(me.name);if(!sl)return gstat("Type your name (letters a-z) to save to git.");
+  if(!PW)return gstat("Waiting: type the shared password under Save to git (or unlock Compare) to save to git.");
+  if(pushing){unsaved=true;return}
+  pushing=true;unsaved=false;gstat("Saving…");
+  try{
+    const path="answers/"+sl+".json",text=JSON.stringify(await encryptPayload(me,PW),null,1)+"\n",content=b64(new TextEncoder().encode(text)),msg="Save answers ("+sl+")";
+    let r;
+    try{r=await putFile(path,content,await getSha(path),msg);
+      if(r.status===409||r.status===422)r=await putFile(path,content,await getSha(path),msg)}/* stale sha: refetch once and retry */
+    catch(e){throw netErr(e)}
+    if(!r.ok)throw new Error(errText(r.status));
+    gstat("Saved to git at "+hm(new Date()));
+  }catch(e){unsaved=true;gstat("Error: "+(e.message||"could not save to git"))}
+  pushing=false;
+}
+/* Poll answers/ with an ETag: an unchanged folder answers 304 and does not count against the rate limit. */
+async function pollGit(force){
+  if(!TOK||!PW||polling)return false;polling=true;
+  try{
+    const hd={};if(etag&&!force)hd["If-None-Match"]=etag;
+    let r;try{r=await gfetch(api("answers")+refQ(),{headers:hd})}catch(e){throw netErr(e)}
+    if(r.status===304){liveErr="";liveAt=hms(new Date());liveBar();return false}
+    if(!r.ok)throw new Error(errText(r.status));
+    const et=r.headers.get("ETag")||"",ls=await r.json();
+    if(!Array.isArray(ls))throw new Error("Unexpected answer from GitHub.");
+    const fl=ls.filter(f=>f&&f.type==="file"&&/^[\w.-]+\.json$/.test(f.name)&&f.name!=="example.json"&&f.name!=="index.json").slice(0,10);
+    const out=[],nc={};let changed=false,msg="";
+    for(const f of fl){
+      let c=gcache[f.name];
+      if(!c||c.sha!==f.sha){changed=true;
+        try{const x=await gfetch(api("answers/"+f.name)+refQ(),{headers:{"Accept":"application/vnd.github.raw+json"}});
+          if(!x.ok)throw new Error(errText(x.status));c={sha:f.sha,p:await parseFile(await x.text())}}
+        catch(e){if(e&&e.wrong){remoteWrong=true;return false}msg+=" Could not read answers/"+f.name+".";continue}}
+      nc[f.name]=c;out.push(c.p)}
+    if(Object.keys(nc).length!==Object.keys(gcache).length)changed=true;
+    gcache=nc;remote=out;remoteMsg=msg;etag=msg?"":et;liveErr="";liveAt=hms(new Date());liveBar();
+    return changed;
+  }catch(e){liveErr=e.message||"could not read from GitHub";liveBar();return false}
+  finally{polling=false}
+}
+const resetGit=()=>{etag="";gcache={}};
+function lockOut(){PW="";remote=[];remoteWrong=false;gateMsg=WRONG;resetGit();renderCmp()}
+async function refreshRemote(){
+  if(TOK){await pollGit(true);if(!liveErr)return}
+  if(!remoteWrong)await fetchRemote();/* no token, or GitHub failed: read the live site */
+}
+function rerender(){const y=window.scrollY;renderCmp();window.scrollTo(0,y)}/* the filter lives in `flt`, so it survives */
+async function tick(){
+  if(paused||tabNow!==2||!PW||!TOK)return;
+  const ch=await pollGit(false);
+  if(remoteWrong)lockOut();else if(ch)rerender()}
+function liveBar(){
+  const b=$("#live");b.replaceChildren();
+  if(tabNow!==2){b.hidden=true;return}b.hidden=false;
+  if(!TOK){b.textContent="Read-only: no GitHub token, so this compares the files published on the live site. Editing and live updates need a token (My answers > Save to git).";return}
+  if(!PW){b.textContent="Unlock to go live.";return}
+  const bt=h("button","act",paused?"Resume":"Pause");bt.type="button";bt.onclick=()=>{paused=!paused;liveBar();if(!paused)tick()};
+  b.append(h("span",0,liveErr?"Live error: "+liveErr:paused?"Live updates paused":liveAt?"Live, updated "+liveAt:"Live, connecting…")," ",bt);
+}
+setInterval(tick,10000);
 const nameMe=()=>NA,nameTh=()=>NB;
 function put(id,p){me.a[id]=Object.assign({v:"",r:false,n:"",f:""},me.a[id],p);save()}
 
@@ -232,6 +319,7 @@ function renderForm(){
   const nb=h("div","box");nb.append(h("label","lbl","Your name (used in your file name)"));
   const ni=document.createElement("input");ni.type="text";ni.maxLength=60;ni.value=me.name;ni.placeholder="e.g. Levi";ni.autocomplete="given-name";
   ni.oninput=()=>{me.name=ni.value.trim();save()};nb.append(ni);f.append(nb);
+  f.append(gitBox());
   let last;
   Q.forEach(q=>{
     if(q.sec!==last){f.append(h("h2",0,q.sec));last=q.sec;
@@ -262,6 +350,29 @@ function renderForm(){
   const ol=h("ol");["Press Save my answers. You get answers-<name>.json.","On GitHub, open the answers folder, choose Add file > Upload files, and upload it (or commit it with git).","Open answers/index.json, edit it, and add the file name to the list, for example {\"files\":[\"answers-levi.json\",\"answers-deeds.json\"]}.","When both names are listed, you and your partner open the Compare tab, type the shared password once, and see the comparison."].forEach(x=>ol.append(h("li",0,x)));
   hb.append(ol,h("p","note","Public: this repository is public, so anyone can download the files in the answers folder. They are encrypted with your shared password, which protects against casual viewers only. A weak password can be guessed offline, so use a long phrase. File names and your names are not encrypted. For more privacy, skip publishing and send the file to your partner."));
   f.append(hb);
+}
+function gitBox(){
+  const b=h("div","box noprint");b.id="gitbox";b.append(h("h3",0,"Save to git (optional, live)"));
+  b.append(h("p","note","With a GitHub token, your answers are encrypted and saved to answers/<your-name>.json in the repository about 3 seconds after you change something, and Compare updates live for both of you. Each save is a commit and shows in the repository history. The token stays in this browser only. Without a token you can still compare, but editing online needs one."));
+  const mk=(type,ph,val)=>{const i=document.createElement("input");i.type=type;i.placeholder=ph;i.setAttribute("aria-label",ph);i.autocomplete="off";if(val)i.value=val;b.append(i);return i};
+  const rp=mk("text","Repository (owner/name)",gh.repo),br=mk("text","Branch",gh.branch);
+  const tk=mk("password",TOK?"Token saved in this browser (type a new one to replace it)":"GitHub token (fine-grained, Contents: read and write)");
+  const pw=mk("password",PW?"Password set for this visit":"Shared password (kept in memory only)");
+  const act=(t,fn,c)=>{const x=h("button","act"+(c||""),t);x.type="button";x.onclick=fn;return x};
+  const ok=act("Save settings",()=>{
+    if(!okRepo(rp.value.trim())||!okBr(br.value.trim()))return gstat("Repository must look like owner/name, and the branch name must be valid.");
+    if(tk.value&&!/^[\w-]{20,255}$/.test(tk.value.trim()))return gstat("That does not look like a GitHub token.");
+    if(pw.value&&pw.value.length<10)return gstat("Please use a password of at least 10 characters.");
+    const g={repo:rp.value.trim(),branch:br.value.trim()};
+    try{localStorage.setItem(KG,JSON.stringify(g));if(tk.value)localStorage.setItem(KT,tk.value.trim())}catch(e){return gstat("Could not store settings in this browser.")}
+    if(g.repo!==gh.repo||g.branch!==gh.branch)resetGit();
+    gh=g;if(tk.value){TOK=tk.value.trim();resetGit()}if(pw.value){PW=pw.value;resetGit()}
+    tk.value=pw.value="";tk.placeholder="Token saved in this browser (type a new one to replace it)";if(PW)pw.placeholder="Password set for this visit";
+    gstat(TOK?"Settings saved. "+(PW?"Saving to git.":"Now type the shared password."):"Settings saved. No token yet.");
+    if(TOK&&PW)pushNow()},"  pri");
+  const now=act("Save to git now",()=>{if(pw.value&&pw.value.length>=10){PW=pw.value;pw.value="";pw.placeholder="Password set for this visit";resetGit()}pushNow()});
+  const fg=act("Forget token",()=>{try{localStorage.removeItem(KT)}catch(e){}TOK="";clearTimeout(pushT);resetGit();tk.value="";tk.placeholder="GitHub token (fine-grained, Contents: read and write)";gstat("Token forgotten on this device. Answers still save here.");liveBar()});
+  const fr=h("div","flt");fr.append(ok,now,fg);b.append(fr);return b;
 }
 async function saveFile(p1,p2){
   if(!me.name){say("Please type your name at the top first.");window.scrollTo(0,0);return}
@@ -316,7 +427,7 @@ function rovTxt(rows){
   return o.trim();
 }
 function renderCmp(){
-  const c=$("#cmp");c.replaceChildren();
+  const c=$("#cmp");c.replaceChildren();liveBar();
   if(!PW){
     const g=h("div","box noprint");g.append(h("h3",0,"Unlock to compare"));
     g.append(h("p","note","Type the shared password. It stays in this tab’s memory only and is forgotten when you close or reload the page."));
@@ -324,8 +435,8 @@ function renderCmp(){
     if(gateMsg)g.append(h("p","badge",gateMsg));
     const pi=document.createElement("input");pi.type="password";pi.autocomplete="off";pi.setAttribute("aria-label","Shared password");pi.placeholder="Shared password";
     const go=h("button","act pri","Unlock");go.type="button";
-    const run=async()=>{if(!pi.value)return;PW=pi.value;gateMsg="";go.disabled=true;say("Unlocking…");await fetchRemote();
-      if(remoteWrong){PW="";remote=[];gateMsg=WRONG}say("");renderCmp()};
+    const run=async()=>{if(!pi.value)return;PW=pi.value;gateMsg="";go.disabled=true;say("Unlocking…");resetGit();await refreshRemote();
+      if(remoteWrong){PW="";remote=[];remoteWrong=false;gateMsg=WRONG}else if(unsaved&&TOK)pushNow();say("");renderCmp()};
     go.onclick=run;pi.onkeydown=e=>{if(e.key==="Enter")run()};
     g.append(pi,go);c.append(g);return;
   }
@@ -335,7 +446,7 @@ function renderCmp(){
   fi.onchange=()=>{const fs=[...fi.files];fi.value="";if(fs.length)loadFiles(fs)};lb.append(fi);
   if(loaded.length){lb.append(h("p","note","Loaded: "+loaded.map(p=>p.name||"(no name)").join(", ")));const rm=h("button","act","Remove loaded files");rm.type="button";rm.onclick=()=>{loaded=[];renderCmp()};lb.append(rm)}
   if(!loaded.length&&remote.length)lb.append(h("p","note","Showing answers published on this site: "+remote.map(p=>p.name||"(no name)").join(", ")+(remote.length>2?". Only the first two are compared; load files below to choose.":".")+remoteMsg));
-  const lk=h("button","act","Lock");lk.type="button";lk.onclick=()=>{PW="";loaded=[];remote=[];renderCmp()};lb.append(lk);
+  const lk=h("button","act","Lock");lk.type="button";lk.onclick=()=>{PW="";loaded=[];remote=[];resetGit();renderCmp()};lb.append(lk);
   c.append(lb);
   const P=pair();
   if(!P){c.append(h("p","note",loaded.length?"The file you loaded is your own. Load your partner’s file to compare.":"No published answers found. Load two files, or one file from your partner, and the comparison appears here."));return}
@@ -403,14 +514,14 @@ function renderPrint(c,rows,P){
 function tab(k){tabNow=k;
   $("#t1").classList.toggle("on",k===1);$("#t2").classList.toggle("on",k===2);
   $("#form").hidden=k!==1;$("#cmp").hidden=k!==2;
-  if(k===2){view="list";renderCmp()}}
+  if(k===2){view="list";renderCmp()}else liveBar()}
 $("#t1").onclick=()=>tab(1);$("#t2").onclick=()=>tab(2);
 $("#theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("oq_theme",r.dataset.theme)}catch(e){}};
 try{const th=localStorage.getItem("oq_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
 
 /* ---------- start ---------- */
 if(typeof module!=="undefined")module.exports={sanitize,parseFile,cmpRows,Q,okOrd};
-load();renderForm();
+load();loadGh();renderForm();
 say(me.at?"Your answers are saved on this device.":"Your answers save automatically on this device only.");
 </script>
 </body>

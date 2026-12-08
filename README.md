@@ -18,6 +18,38 @@ One file, `index.html`. No server, no build, no account. Double-click it, or put
 
 **The password is not in the code, the README or the repository.** You choose it and type it in at the prompt. If you forget it, the files cannot be recovered. Do not commit unencrypted files to `answers/`.
 
+## Save to git and live compare (optional)
+
+With a GitHub token the page saves your answers straight into the repository and Compare updates for both of you within about 10 seconds. No server is involved: the page talks to the GitHub Contents API.
+
+**How it works**
+
+- Under **My answers > Save to git**, enter the repository (`LeviKinn/our-questionnaire`), the branch (`initial-upload`), your token, and the shared password. Press **Save settings**.
+- About 3 seconds after you change an answer, the page encrypts your file (PBKDF2-SHA256 + AES-GCM, same as before) and writes `answers/<your-name>.json`. The status line shows `Saved to git at HH:MM`, `Saving…` or the error.
+- The page lists the `answers/` folder itself, so `answers/index.json` is no longer needed. It skips `example.json` and anything that is not `.json`.
+- On the **Compare** tab it checks the folder every 10 seconds using an ETag, so an unchanged check costs no rate limit. It shows `Live, updated HH:MM:SS` and has a **Pause** button. Your filter and scroll position stay.
+- **Save my answers** (download) and **Load answers** (file picker) still work as a fallback.
+- Without a token the page reads the published files from the live site (`answers/index.json` and the files it lists) and tells you that editing needs a token.
+- **Every save is a git commit and stays in the repository history.** Old encrypted versions remain there.
+
+**Create your token (the repo owner, Levi)**
+
+1. On GitHub open **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.
+2. Name it, choose an expiry, and under **Repository access** pick **Only select repositories** and choose only `our-questionnaire`.
+3. Under **Permissions > Repository permissions** set **Contents: Read and write**. Leave everything else off.
+4. Generate, copy the token, paste it into the page, press **Save settings**. It is stored only in that browser (localStorage). **Forget token** removes it.
+
+**Your partner's token (Deeds)**
+
+1. The owner opens the repository **Settings > Collaborators > Add people** and adds her GitHub account. She accepts the invitation.
+2. She follows the same four steps above on her own account. The repository will be listed under her own selection once she is a collaborator.
+3. She opens the page, types her name, the same shared password, and her own token.
+
+**Warnings**
+
+- **This repository is public.** Only encrypted files go in `answers/`. Pick a long password phrase (four or more random words).
+- Never paste a token into the code, the README, an issue or a commit. If one leaks, delete it on GitHub right away.
+- The token is kept in the browser's localStorage, so use it only on your own devices.
 ## Compare tab
 
 - Counts: same, different, red line, waiting. Agreement bar per section.
@@ -29,10 +61,11 @@ One file, `index.html`. No server, no build, no account. Double-click it, or put
 
 ## Privacy
 
-Nothing is uploaded by the page. The password is never stored (not in localStorage, not in a file). The only requests it makes are same-site reads of `answers/index.json` and the files it lists. Data lives in this browser, plus any file you save, send or publish. **Erase everything** on the My answers tab clears this device. Answers are per browser, so save a copy.
+Nothing is uploaded unless you add a token. The password is never stored (not in localStorage, not in a file). Without a token the only requests are same-site reads of `answers/index.json` and the files it lists. With a token the page also talks to `api.github.com` (only), sending the token as the Authorization header. Data lives in this browser, plus any file you save, send or publish. **Erase everything** on the My answers tab clears this device. Answers are per browser, so save a copy.
 
 ## Notes
 
 - Compared answers are matched by the option text. Both people need the same version of the page.
 - The wedding table is per person; the print view shows both.
 - Tested with jsdom: encrypt/decrypt round trip with a dummy password, wrong password, tampered file, plain legacy file, manual load, published load, compare, Rov list, print view, only same-site requests.
+- Tests for the git features: `test/gh.test.js` (jsdom, a mocked GitHub API and a fake token, no network). Run with `NODE_PATH=<folder containing node_modules/jsdom> node test/gh.test.js`.
