@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Our Questionnaire</title>
-<meta name="description" content="A private questionnaire for two people building a home together. Answer separately, share a file or code, then compare. Nothing is uploaded.">
+<meta name="description" content="A private questionnaire for two people building a home together. Answer separately, save a file, load both files, then compare. Nothing is uploaded.">
 <style>
 :root{--bg:#fbf8f3;--card:#fff;--text:#2a2622;--muted:#6f675e;--line:#e3dcd0;--accent:#2f5d8a;--ok:#2e7d4f;--warn:#b26a00;--red:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--card:#252320;--text:#eee8df;--muted:#a79f94;--line:#3a3631;--accent:#7fb0e0;--ok:#6fcf97;--warn:#f0b254;--red:#ff8a80;color-scheme:dark}}
@@ -52,7 +52,7 @@ ol.top10{padding-left:1.3em}ol.top10 li{margin:4px 0}
 pre.out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font:.85rem/1.4 ui-monospace,Consolas,monospace;user-select:all}
 [hidden]{display:none!important}
 @media print{
- body{background:#fff;color:#000}.noprint,.tabs,.top button,.flt,#form,#share{display:none!important}
+ body{background:#fff;color:#000}.noprint,.tabs,.top button,.flt,#form{display:none!important}
  .row,.sum{break-inside:avoid;border-color:#999}
 }
 </style>
@@ -63,11 +63,11 @@ pre.out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
 <p class="sub">A form to work through together. Each of us answers separately, flags any red lines, then we compare side by side to find the differences and face them.</p>
 <div class="quote">“The ways of the Torah are ways of pleasantness and peace… nothing is more praiseworthy than peace, the vessel for all blessings.” And: consult an Orthodox Rov, who can “explain all the details personally and orally.”<small>From a letter from the Rebbe (excerpt)</small></div>
 <p class="note">The goal is not trade-offs. It is to choose what we each want for the family we are building, and find the middle ground where we grow, not shrink.</p>
-<p class="note"><b>Private by design:</b> this page has no server. Your answers stay on this device (browser storage) and are never uploaded. They leave only if you choose to export or send a file or code yourself.</p>
+<p class="note"><b>Private by design:</b> this page has no server. Your answers stay on this device (browser storage) and are never uploaded. They leave only if you save a file and send it yourself, or add it to the public answers folder.</p>
+<ol class="note" id="steps" style="margin:.4em 0;padding-left:1.4em"><li><b>Answer</b> here, under your name.</li><li><b>Save file</b> (Save my answers) and send it to your partner.</li><li><b>Load both files</b> in the Compare tab.</li></ol>
 <p class="note" id="st"></p>
-<div class="tabs noprint"><button id="t1" class="on" type="button">My answers</button><button id="t3" type="button">Share</button><button id="t2" type="button" hidden>Compare</button></div>
+<div class="tabs noprint"><button id="t1" class="on" type="button">My answers</button><button id="t2" type="button">Compare</button></div>
 <div id="form"></div>
-<div id="share" hidden></div>
 <div id="cmp" hidden></div>
 </main>
 <script>
@@ -146,16 +146,11 @@ function sanitize(d){
   const rov={};if(d.rov&&typeof d.rov==="object")for(const k of Object.keys(d.rov))if(QID.has(k)&&d.rov[k]===true)rov[k]=true;
   return{name:s(d.name,60).trim(),a,t,rov,at:+d.at||0};
 }
-function b64e(str){const b=new TextEncoder().encode(str);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function b64d(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b)}
 const payload=m=>({v:1,app:"our-questionnaire",name:m.name,a:m.a,t:m.t,rov:m.rov,at:Date.now()});
-const toCode=m=>"OQ1."+b64e(JSON.stringify(payload(m)));
-function parseAny(txt){
-  txt=String(txt||"").trim();if(!txt)throw new Error("Nothing to import.");
-  let j=null;
-  if(txt[0]==="{"){j=JSON.parse(txt)}
-  else{const m=txt.match(/(?:OQ1\.)?([A-Za-z0-9_-]{20,})\s*$/);if(!m)throw new Error("That does not look like an answers code.");j=JSON.parse(b64d(m[1]))}
-  const r=sanitize(j);if(!r)throw new Error("That file is not from this questionnaire.");return r;
+function parseFile(txt){
+  let j;try{j=JSON.parse(String(txt||"").trim())}catch(e){throw new Error("This is not a valid answers file (it could not be read).")}
+  if(!j||j.app!=="our-questionnaire")throw new Error("This file is not from this questionnaire. Please choose a file made with Save my answers.");
+  const r=sanitize(j);if(!r)throw new Error("This file has no answers in it.");return r;
 }
 function cmpRows(me,th){
   return Q.map(q=>{const fx=x=>{x=x||{};return q.rk&&x.v&&!okOrd(q,x.v)?Object.assign({},x,{v:""}):x};
@@ -168,17 +163,32 @@ function cmpRows(me,th){
 /* ---------- state ---------- */
 const $=s=>document.querySelector(s);
 const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0},partner=null,flt="all",view="list",tabNow=1;
-const KM="oq_me_v1",KP="oq_partner_v1";
+let me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0},loaded=[],remote=[],remoteMsg="",NA="",NB="",flt="all",view="list",tabNow=1;
+const KM="oq_me_v1",KP="oq_loaded_v1";
 function load(){try{const m=sanitize(JSON.parse(localStorage.getItem(KM)));if(m){me=m;if(!me.t.length)me.t=DEF_ROWS.map(emptyRow)}}catch(e){}
-  try{partner=sanitize(JSON.parse(localStorage.getItem(KP)))}catch(e){}}
+  try{const l=JSON.parse(localStorage.getItem(KP));if(Array.isArray(l))loaded=l.map(sanitize).filter(Boolean).slice(-2)}catch(e){}}
 let stT=null;
-function save(){me.at=Date.now();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Export to keep your answers.")}}
-function savePartner(){try{localStorage.setItem(KP,JSON.stringify(partner))}catch(e){}}
+function save(){me.at=Date.now();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Save my answers to keep a copy.")}}
+function saveLoaded(){try{localStorage.setItem(KP,JSON.stringify(loaded))}catch(e){}}
+const isMine=p=>!!me.name&&p.name.toLowerCase()===me.name.toLowerCase();
+function pair(){const L=loaded.length?loaded:remote.slice(0,2);if(L.length>=2)return[L[L.length-2],L[L.length-1]];if(L.length===1&&!isMine(L[0]))return[me,L[0]];return null}
+/* Online answers: answers/index.json lists the files in answers/. Same-site relative URLs only. */
+async function fetchRemote(){
+  remote=[];remoteMsg="";
+  try{
+    const r=await fetch("answers/index.json",{cache:"no-store"});if(!r.ok)throw new Error("none");
+    const ix=await r.json(),fl=Array.isArray(ix)?ix:ix&&ix.files;if(!Array.isArray(fl))throw new Error("bad index");
+    for(const f of fl.slice(0,10)){
+      if(typeof f!=="string"||!/^[\w.-]+\.json$/.test(f)||f==="index.json")continue;
+      try{const x=await fetch("answers/"+f,{cache:"no-store"});if(!x.ok)throw 0;remote.push(parseFile(await x.text()))}
+      catch(e){remoteMsg+=" Could not read answers/"+f+".";}
+    }
+  }catch(e){}
+  if(tabNow===2)renderCmp();
+}
 function say(m){$("#st").textContent=m}
-const nameMe=()=>me.name||"You";
-const nameTh=()=>{const n=(partner&&partner.name)||"Your partner";return n===me.name?n+" (partner)":n};
-function put(id,p){me.a[id]=Object.assign({v:"",r:false,n:"",f:""},me.a[id],p);save();if(partner)refreshCmpTab()}
+const nameMe=()=>NA,nameTh=()=>NB;
+function put(id,p){me.a[id]=Object.assign({v:"",r:false,n:"",f:""},me.a[id],p);save()}
 
 /* ---------- form ---------- */
 function rank(q,m,box){
@@ -197,7 +207,7 @@ function rank(q,m,box){
 }
 function renderForm(){
   const f=$("#form");f.replaceChildren();
-  const nb=h("div","box");nb.append(h("label","lbl","Your name (shown to your partner)"));
+  const nb=h("div","box");nb.append(h("label","lbl","Your name (used in your file name)"));
   const ni=document.createElement("input");ni.type="text";ni.maxLength=60;ni.value=me.name;ni.placeholder="e.g. Levi";ni.autocomplete="given-name";
   ni.oninput=()=>{me.name=ni.value.trim();save()};nb.append(ni);f.append(nb);
   let last;
@@ -216,12 +226,23 @@ function renderForm(){
     if(q.fam){const fl=h("label","lbl","How my family does it");const fa=document.createElement("textarea");fa.value=m.f||"";fa.placeholder="Describe the custom in my family or community (optional)";fa.oninput=()=>put(q.id,{f:fa.value});fl.append(fa);d.append(fl)}
     f.append(d)});
   f.append(h("h2",0,"Wedding comparison table"));
-  f.append(h("p","note","Free-form. Fill in each world, what we choose together, and tick anything to ask a Rov. Add or remove rows as you like. It is included when you export."));
+  f.append(h("p","note","Free-form. Fill in each world, what we choose together, and tick anything to ask a Rov. Add or remove rows as you like. It is included when you save your file."));
   f.append(tableEl(me,true));
+  const sb=h("div","box");sb.append(h("h3",0,"Save my answers"));
+  sb.append(h("p","note","Saves one file with all your answers, red lines, notes, wedding table and Rov stars. Send it to your partner, then both of you load both files in the Compare tab. Nothing is uploaded."));
+  const b1=h("button","act pri","Save my answers");b1.type="button";b1.onclick=saveFile;
+  const b2=h("button","act","Erase everything on this device");b2.type="button";b2.onclick=()=>{if(confirm("Erase your answers and loaded files from this device? Save your file first if you want to keep it.")){try{localStorage.removeItem(KM);localStorage.removeItem(KP)}catch(e){}me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0};loaded=[];renderForm();tab(1);say("Erased.")}};
+  const fr=h("div","flt");fr.append(b1,b2);sb.append(fr);f.append(sb);
+  const hb=h("div","box");hb.append(h("h3",0,"How to add my answers to the site"));
+  const ol=h("ol");["Press Save my answers. You get answers-<name>.json.","On GitHub, open the answers folder, choose Add file > Upload files, and upload it (or commit it with git).","Open answers/index.json, edit it, and add the file name to the list, for example {\"files\":[\"answers-levi.json\",\"answers-deeds.json\"]}.","When both names are listed, anyone who opens this page sees the comparison in the Compare tab."].forEach(x=>ol.append(h("li",0,x)));
+  hb.append(ol,h("p","note","Public: this repository is public, so every file in the answers folder can be read by anyone. Only publish answers you are happy to make public. To keep them private, skip this and send the file to your partner, then use Load answers in the Compare tab."));
+  f.append(hb);
 }
+function saveFile(){if(!me.name){say("Please type your name at the top first.");window.scrollTo(0,0);return}
+  download("answers-"+me.name.replace(/[^\w-]+/g,"_")+".json",JSON.stringify(payload(me),null,1));say("Saved. Send the file to your partner.")}
 function tableEl(m,edit){
   const w=h("div","tblw"),t=h("table","tbl"),hd=h("tr");
-  ["Wedding aspect","Levi’s world","Partner’s world","Our choice","Ask the Rov?",""].forEach(x=>hd.append(h("th",0,x)));t.append(hd);
+  ["Wedding aspect","My world","Partner’s world","Our choice","Ask the Rov?",""].forEach(x=>hd.append(h("th",0,x)));t.append(hd);
   const body=()=>{while(t.rows.length>1)t.deleteRow(1);
     m.t.forEach((r,i)=>{const tr=document.createElement("tr");
       ["a","l","p","o"].forEach(k=>{const td=document.createElement("td");
@@ -233,45 +254,19 @@ function tableEl(m,edit){
   return w;
 }
 
-/* ---------- share ---------- */
+/* ---------- files ---------- */
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);say(msg||"Copied.")}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();try{document.execCommand("copy");say(msg||"Copied.")}catch(_){say("Could not copy. Select the text and copy it by hand.")}ta.remove()}}
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function shareLink(){return location.href.split("#")[0]+"#p="+toCode(me)}
-function setPartner(p,src){
-  if(!p)return;
-  if(p.name&&p.name===me.name&&JSON.stringify(p.a)===JSON.stringify(me.a)){say("That looks like your own answers. Import your partner’s instead.");return}
-  partner=p;savePartner();
-  const mine=me.t.map(r=>r.a.trim().toLowerCase());
-  p.t.forEach(r=>{const i=mine.indexOf(r.a.trim().toLowerCase());if(r.a&&i<0){me.t.push(Object.assign({},r))}else if(i>=0){["l","p","o"].forEach(k=>{if(!me.t[i][k]&&r[k])me.t[i][k]=r[k]});if(r.r)me.t[i].r=true}});
-  save();say("Imported "+(p.name||"your partner")+"’s answers"+(src?" from "+src:"")+". The Compare tab is ready.");
-  refreshCmpTab();renderForm();tab(2);
+function addLoaded(p){
+  const i=loaded.findIndex(x=>p.name&&x.name.toLowerCase()===p.name.toLowerCase());if(i>=0)loaded.splice(i,1);
+  loaded.push(p);while(loaded.length>2)loaded.shift();
 }
-function renderShare(){
-  const s=$("#share");s.replaceChildren();
-  s.append(h("h2",0,"Share and import"));
-  s.append(h("p","note","Nothing is uploaded. These buttons only make a file or text on your own device. You choose how to send it, for example by WhatsApp."));
-  const a=h("div","box");a.append(h("h3",0,"1. Send my answers"));
-  const row=h("div","flt");
-  const mk=(t,fn,pri)=>{const b=h("button","act"+(pri?" pri":""),t);b.type="button";b.onclick=fn;return b};
-  const ready=()=>{if(!me.name){say("Please add your name on the My answers tab first.");return false}return true};
-  row.append(
-    mk("Export my answers (file)",()=>{if(ready())download("our-questionnaire-"+me.name.replace(/[^\w-]+/g,"_")+".json",JSON.stringify(payload(me),null,1))},1),
-    mk("Copy share code",()=>{if(ready())copy(toCode(me),"Share code copied. Paste it into WhatsApp.")}),
-    mk("Copy share link",()=>{if(ready())copy(shareLink(),location.protocol==="file:"?"Link copied. It only works for your partner if this page is on a website; otherwise send the code or file.":"Share link copied.")}));
-  a.append(row);
-  a.append(h("p","note","The link and code contain your answers inside them (after the # in the link, which web servers do not receive). Send them only to your partner."));s.append(a);
-  const b=h("div","box");b.append(h("h3",0,"2. Import my partner’s answers"));
-  const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";
-  fi.onchange=async()=>{try{const f=fi.files[0];if(!f)return;setPartner(parseAny(await f.text()),"file")}catch(e){say("Import failed: "+e.message)}fi.value=""};
-  b.append(h("label","lbl","Choose the file they sent"),fi);
-  const ta=document.createElement("textarea");ta.placeholder="…or paste their code or link here";
-  b.append(h("label","lbl","Paste a code or link"),ta);
-  b.append(mk("Import pasted code",()=>{try{setPartner(parseAny(ta.value),"code");ta.value=""}catch(e){say("Import failed: "+e.message)}},1));
-  if(partner){b.append(h("p","note","Currently loaded: "+nameTh()));b.append(mk("Remove partner’s answers",()=>{if(confirm("Remove your partner’s imported answers from this device?")){partner=null;try{localStorage.removeItem(KP)}catch(e){}refreshCmpTab();renderShare();tab(3)}}))}
-  s.append(b);
-  const c=h("div","box");c.append(h("h3",0,"Clear my data"));
-  c.append(mk("Erase everything on this device",()=>{if(confirm("Erase your answers and your partner’s imported answers from this device? Export first if you want to keep them.")){try{localStorage.removeItem(KM);localStorage.removeItem(KP)}catch(e){}me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0};partner=null;renderForm();refreshCmpTab();renderShare();tab(1);say("Erased.")}}));
-  s.append(c);
+async function loadFiles(files){
+  const bad=[];let ok=0;
+  for(const f of files){try{addLoaded(parseFile(await f.text()));ok++}catch(e){bad.push(f.name+": "+e.message)}}
+  if(ok)saveLoaded();
+  say((ok?"Loaded "+ok+" file"+(ok>1?"s":"")+". ":"")+bad.join(" ")+(ok&&!pair()?" That file is your own. Now load your partner’s file.":""));
+  renderCmp();
 }
 
 /* ---------- compare ---------- */
@@ -285,17 +280,25 @@ function rovTxt(rows){
   let o="Questions for the Rov — "+nameMe()+" and "+nameTh()+"\n\n";
   if(!sel.length)o+="(No items starred yet.)\n";
   sel.forEach((r,i)=>{o+=(i+1)+". "+r.q.t+"\n"+line(nameMe(),r.a,r.q.fam)+"\n"+line(nameTh(),r.b,r.q.fam)+"\n\n"});
-  const tr=me.t.filter(r=>r.r&&r.a);
-  if(tr.length){o+="From the wedding table:\n";tr.forEach(r=>{o+="- "+r.a+" | Levi’s world: "+(r.l||"-")+" | Partner’s world: "+(r.p||"-")+" | Our choice: "+(r.o||"-")+"\n"})}
+  (pair()||[]).forEach((p,i)=>{const tr=p.t.filter(r=>r.r&&r.a);
+    if(tr.length){o+="From the wedding table of "+(i?NB:NA)+":\n";tr.forEach(r=>{o+="- "+r.a+" | Own world: "+(r.l||"-")+" | Partner’s world: "+(r.p||"-")+" | Our choice: "+(r.o||"-")+"\n"})}});
   return o.trim();
 }
-const refreshCmpTab=()=>{$("#t2").hidden=!partner;if(tabNow===2){if(partner)renderCmp();else tab(1)}};
 function renderCmp(){
   const c=$("#cmp");c.replaceChildren();
-  if(!partner){c.append(h("p","note","Waiting for your partner. Import their answers on the Share tab and the comparison appears here."));return}
-  const rows=cmpRows(me,partner),n=k=>rows.filter(r=>r.s===k).length;
+  const lb=h("div","box noprint");lb.append(h("h3",0,"Load answers"));
+  lb.append(h("p","note","Choose one or two files made with Save my answers. Pick both at once, or add them one at a time. If you load one file and it is not yours, it is compared with your answers. Nothing is uploaded. This is a fallback: if answers are published on this site (see How to add my answers), they show here automatically."));
+  const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";fi.multiple=true;
+  fi.onchange=()=>{const fs=[...fi.files];fi.value="";if(fs.length)loadFiles(fs)};lb.append(fi);
+  if(loaded.length){lb.append(h("p","note","Loaded: "+loaded.map(p=>p.name||"(no name)").join(", ")));const rm=h("button","act","Remove loaded files");rm.type="button";rm.onclick=()=>{loaded=[];saveLoaded();renderCmp()};lb.append(rm)}
+  if(!loaded.length&&remote.length)lb.append(h("p","note","Showing answers published on this site: "+remote.map(p=>p.name||"(no name)").join(", ")+(remote.length>2?". Only the first two are compared; load files below to choose.":".")+remoteMsg));
+  c.append(lb);
+  const P=pair();
+  if(!P){c.append(h("p","note",loaded.length?"The file you loaded is your own. Load your partner’s file to compare.":"No published answers found. Load two files, or one file from your partner, and the comparison appears here."));return}
+  NA=P[0].name||"Person 1";NB=P[1].name||"Person 2";if(NA.toLowerCase()===NB.toLowerCase()){NA+=" (1)";NB+=" (2)"}
+  const rows=cmpRows(P[0],P[1]),n=k=>rows.filter(r=>r.s===k).length;
   const sum=h("div","sum");sum.append(h("b",0,n("same")+" the same, "+n("diff")+" different, "+n("red")+" red lines, "+n("wait")+" waiting for an answer."));c.append(sum);
-  if(view==="print"){renderPrint(c,rows);return}
+  if(view==="print"){renderPrint(c,rows,P);return}
   const bars=h("div","sum");bars.append(h("b",0,"Agreement by section"));
   S.forEach(s=>{const rr=rows.filter(r=>r.q.sec===s[0]),k=x=>rr.filter(r=>r.s===x).length,t=rr.length;
     bars.append(h("div","who",s[0]+": "+k("same")+" of "+t+" the same"));
@@ -337,7 +340,7 @@ function renderCmp(){
     }
     c.append(d)});
 }
-function renderPrint(c,rows){
+function renderPrint(c,rows,P){
   const bk=h("button","act noprint","← Back to comparison");bk.type="button";bk.onclick=()=>{view="list";renderCmp()};
   const pr=h("button","act pri noprint","Print or save as PDF");pr.type="button";pr.onclick=()=>window.print();
   c.append(h("div","flt noprint"));c.lastChild.append(bk,pr);
@@ -348,27 +351,23 @@ function renderPrint(c,rows){
     d.append(h("div","tag",{same:"Same",diff:"Different",red:"Red line",wait:"Waiting"}[r.s]+(me.rov[r.q.id]?" · Ask the Rov":"")),h("div","qt",r.q.t));
     [[nameMe(),r.a],[nameTh(),r.b]].forEach(([w,x])=>d.append(h("div",0,w+": "+(x.v?x.v.split("|").join(" > "):"no answer")+(x.r?" (red line)":"")+(x.n?" — "+x.n:"")+(x.f?" — family: "+x.f:""))));
     c.append(d)});
-  const tr=partner&&me.t.filter(r=>r.a&&(r.l||r.p||r.o));
-  if(tr&&tr.length){c.append(h("h2",0,"Wedding comparison table"));c.append(tableEl({t:tr},false))}
+  P.forEach((p,i)=>{const tr=p.t.filter(r=>r.a&&(r.l||r.p||r.o));
+    if(tr.length){c.append(h("h2",0,"Wedding table: "+(i?NB:NA)));c.append(tableEl({t:tr},false))}});
 }
 
 /* ---------- tabs and theme ---------- */
 function tab(k){tabNow=k;
-  $("#t1").classList.toggle("on",k===1);$("#t3").classList.toggle("on",k===3);$("#t2").classList.toggle("on",k===2);
-  $("#form").hidden=k!==1;$("#share").hidden=k!==3;$("#cmp").hidden=k!==2;
-  if(k===3)renderShare();if(k===2){view="list";renderCmp()}}
-$("#t1").onclick=()=>tab(1);$("#t3").onclick=()=>tab(3);$("#t2").onclick=()=>tab(2);
+  $("#t1").classList.toggle("on",k===1);$("#t2").classList.toggle("on",k===2);
+  $("#form").hidden=k!==1;$("#cmp").hidden=k!==2;
+  if(k===2){view="list";renderCmp()}}
+$("#t1").onclick=()=>tab(1);$("#t2").onclick=()=>tab(2);
 $("#theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("oq_theme",r.dataset.theme)}catch(e){}};
 try{const th=localStorage.getItem("oq_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
 
 /* ---------- start ---------- */
-if(typeof module!=="undefined")module.exports={sanitize,toCode,parseAny,cmpRows,Q,okOrd,b64e,b64d};
-load();renderForm();$("#t2").hidden=!partner;
+if(typeof module!=="undefined")module.exports={sanitize,parseFile,cmpRows,Q,okOrd};
+load();renderForm();fetchRemote();
 say(me.at?"Your answers are saved on this device.":"Your answers save automatically on this device only.");
-(function(){const m=location.hash.match(/^#p=(.+)$/);if(!m)return;
-  try{const p=parseAny(m[1]);try{history.replaceState(null,"",location.href.split("#")[0])}catch(_){}
-    if(confirm("Import answers from "+(p.name||"your partner")+"? They stay on this device."))setPartner(p,"link")}
-  catch(e){say("The link could not be read: "+e.message)}})();
 </script>
 </body>
 </html>

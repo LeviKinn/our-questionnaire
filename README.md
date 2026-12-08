@@ -6,14 +6,15 @@ One file, `index.html`. No server, no build, no account. Double-click it, or put
 
 ## How to use
 
-1. Open `index.html`. Enter your name and answer. Each answer button, red-line box, note and "How my family does it" field saves to this browser (localStorage) as you go.
-2. Section 5 "Our wedding day" and the editable wedding table are at the bottom of the My answers tab.
-3. Go to **Share**:
-   - **Export my answers** downloads a JSON file.
-   - **Copy share code** gives text starting `OQ1.` to paste into WhatsApp.
-   - **Copy share link** gives a link with your answers after the `#`. It works only if the page is hosted on a website. From a local file, send the code or file.
-4. Your partner uses **Import**: choose the file, or paste the code or link. Opening a share link imports it after a confirm.
-5. The **Compare** tab appears once both sets are loaded.
+1. Open the page. Type your name and answer. Everything saves in this browser (localStorage) as you go. Section 5 "Our wedding day" and the editable wedding table are at the bottom.
+2. Press **Save my answers**. You get `answers-<name>.json` with all answers, red lines, notes, wedding table and Rov stars.
+3. Compare, in either way:
+   - **Published (automatic):** upload the file into the `answers/` folder on GitHub (**Add file > Upload files**, or commit with git), then add its file name to `answers/index.json`, for example `{"files":["answers-levi.json","answers-deeds.json"]}`. The Compare tab fetches `answers/index.json` and each listed file from the same site, so anyone who opens the live page sees the comparison. A page cannot list a folder, which is why the index is needed.
+   - **Manual fallback:** in the **Compare** tab, use **Load answers** and pick one or two JSON files (or add them one at a time). One file that is not yours is compared with your answers. Two files are compared with each other. Manually loaded files override published ones.
+
+`answers/example.json` is an example only. It is not listed in the index, so it is not compared unless you load it by hand.
+
+**This repository is public. Every file in `answers/` can be read by anyone.** Publish only answers you are happy to make public. For privacy, skip publishing and send the file to your partner, then load it by hand.
 
 ## Compare tab
 
@@ -26,12 +27,10 @@ One file, `index.html`. No server, no build, no account. Double-click it, or put
 
 ## Privacy
 
-Nothing is uploaded and the page makes no network requests. Data lives in this browser only, plus whatever file, code or link you choose to send. A share link or code contains the answers themselves, so send it only to your partner. **Erase everything** on the Share tab clears this device.
-
-Answers are per browser. Clearing site data or switching browser loses them, so export a copy.
+Nothing is uploaded by the page. The only requests it makes are same-site reads of `answers/index.json` and the files it lists. Data lives in this browser, plus any file you save, send or publish. **Erase everything** on the My answers tab clears this device. Answers are per browser, so save a copy.
 
 ## Notes
 
 - Compared answers are matched by the option text. Both people need the same version of the page.
-- The wedding table is per person. On import, empty cells in matching rows are filled from the partner's table, and their extra rows are added.
-- Tested with jsdom: both people answering, code export/import, link import, compare, Rov list, print view, and zero network calls.
+- The wedding table is per person; the print view shows both.
+- Tested with jsdom: two sample files, manual load, published load, bad-file errors, compare, Rov list, print view, only same-site requests.
