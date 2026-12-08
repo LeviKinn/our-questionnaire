@@ -18,6 +18,8 @@ const type=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event("input",{bubbles:tru
   q.querySelector("input[type=checkbox]").click();
   type(q.querySelector("input[type=text]"),'wants "x", y');
   q.querySelector(".star").click();
+  d.querySelectorAll(".q")[1].querySelector(".unk").click();
+  assert(d.querySelectorAll(".q")[1].querySelector(".unk").classList.contains("on"));
   // rank question b6 saved as-is
   const rk=[...d.querySelectorAll(".q")].find(e=>e.textContent.includes("Conflict resolution, part 1"));
   [...rk.querySelectorAll(".b")].find(b=>b.textContent==="This order is right").click();
@@ -34,6 +36,7 @@ const type=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event("input",{bubbles:tru
   const a=j.questions[0];
   assert.strictEqual(a.id,"b1");assert.strictEqual(a.answer,"Always");assert.strictEqual(a.redLine,true);assert.strictEqual(a.askRov,true);
   assert.strictEqual(a.note,'wants "x", y');assert(a.question&&a.section);
+  assert.strictEqual(j.questions[1].unsure,true);assert.strictEqual(a.unsure,false);
   assert(j.questions.find(x=>x.id==="b6").answer.includes(" > "));
   assert.strictEqual(j.questions.find(x=>x.id==="w1").familyNote,'Hebrew: שלום, "fam"\nline2');
   assert.strictEqual(j.weddingTable[0].ourChoice,"our, choice");assert.strictEqual(j.weddingTable[0].askRov,true);
@@ -46,10 +49,11 @@ const type=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event("input",{bubbles:tru
   for(let i=0;i<s.length;i++){const ch=s[i];
     if(qt){if(ch==='"'){if(s[i+1]==='"'){f+='"';i++}else qt=false}else f+=ch}
     else if(ch==='"')qt=true;else if(ch===","){r.push(f);f=""}else if(ch==="\r"){}else if(ch==="\n"){r.push(f);rows.push(r);r=[];f=""}else f+=ch}
-  assert.deepStrictEqual(rows[0],["section","id","question","answer","red line","note","ask the Rov","family note"]);
+  assert.deepStrictEqual(rows[0],["section","id","question","answer","red line","note","ask the Rov","family note","I don't know yet"]);
   const n=j.questions.length;
-  assert.deepStrictEqual(rows[1].slice(1),["b1",a.question,"Always","yes",'wants "x", y',"yes",""]);
-  assert(rows.slice(1,n+1).every(x=>x.length===8),"every question row has 8 cells");
+  assert.deepStrictEqual(rows[1].slice(1),["b1",a.question,"Always","yes",'wants "x", y',"yes","","no"]);
+  assert(rows.slice(1,n+1).every(x=>x.length===9),"every question row has 9 cells");
+  assert.strictEqual(rows.find(x=>x[1]==="b2")[8],"yes");
   const w1=rows.find(x=>x[1]==="w1");assert.strictEqual(w1[7],'Hebrew: שלום, "fam"\nline2');
   const wi=rows.findIndex(x=>x[0].startsWith("Wedding table"));assert(wi===n+2);
   assert.deepStrictEqual(rows[wi+2],[j.weddingTable[0].aspect,"","","our, choice","yes"]);

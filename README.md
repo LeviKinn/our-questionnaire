@@ -19,6 +19,8 @@ One file, `index.html`. No server, no build, no account. Open it, or put it on a
 2. **You import.** Open the **Compare** tab. Press **Import answers** and pick her file (or both files at once). Press **Use my current answers** to use your own as the other side.
 3. **Read and talk.** You get counts (same / different / red line / waiting), agreement per section, a "things to talk through" list (red lines first), side-by-side answers with notes and family text, rank questions as ordered lists, the wedding table side by side, and a neutral talking point for each difference. Filters: all, differences, red lines, Rov-starred. **Print** gives a clean printout. **Copy Rov list** copies starred items with both answers.
 
+Next to **☆ Ask the Rov** every question has **☆ I Don't Know Yet**. It autosaves and is exported (`unsure` in JSON, column "I don't know yet" in CSV). In Compare it shows as a badge on that person's side, has its own filter and summary count, and lists the item under "Still open". An item marked this way counts as waiting, never as same or different.
+
 Imported files stay in memory only: not stored, not uploaded. **Clear imports** drops them. A file that is not an export from this app gets a friendly error. Unknown fields are ignored.
 
 **Erase everything on this device** clears the saved answers. Export first if you want a copy.

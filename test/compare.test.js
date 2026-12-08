@@ -30,7 +30,7 @@ const B=mk("Levi",m=>{
   m.a.b2={v:"Usually",r:false,n:"",f:""};
   m.a.b5={v:"Mostly",r:false,n:"",f:""};
   m.a.b6={v:rk.slice().reverse().join("|"),r:false,n:"",f:""};
-  m.a.b7={v:Q.find(q=>q.id==="b7").o.join("|"),r:false,n:"",f:""};
+  m.a.b7={v:Q.find(q=>q.id==="b7").o.join("|"),r:false,n:"",f:"",u:true}; // unsure => waiting, not same
   m.t=[{a:"chuppah location and style ",l:"",p:"shul",o:"",r:false}];
 });
 A.extraField="ignored";A.questions.push({id:"zzz",answer:"x"});
@@ -49,11 +49,13 @@ A.extraField="ignored";A.questions.push({id:"zzz",answer:"x"});
   const out=$("#cout").textContent;
   const cnt=[...d.querySelectorAll(".cnt div")].map(x=>x.querySelector("b").textContent);
   const total=Q.length;
-  // same: b1,b7 ; diff: b2,b6 ; red: b5 ; waiting: all others (total-5)
-  assert.deepStrictEqual(cnt,["2","2","1",String(total-5)],cnt.join(","));
+  // same: b1 ; diff: b2,b6 ; red: b5 ; waiting: all others (total-4, includes unsure b7); don't know yet: 1
+  assert.deepStrictEqual(cnt,["1","2","1",String(total-4),"1"],cnt.join(","));
+  assert(/Still open/.test(out)&&/I don't know yet/.test(d.getElementById("c-b7").textContent)&&/Waiting/.test(d.getElementById("c-b7").textContent));
+  assert(/Don't know yet/.test(out));
   assert(/Deeds and Levi/.test(out));
   assert(/Things to talk through/.test(out));
-  const tl=[...d.querySelectorAll("#cout .box ol")].pop().querySelectorAll("li");
+  const tl=[...d.querySelectorAll("#cout .box")].find(b=>/Things to talk through/.test(b.textContent)&&b.querySelector("ol")).querySelector("ol").querySelectorAll("li");
   assert(/Red line/.test(tl[0].textContent)&&/Different/.test(tl[1].textContent),"red first");
   assert(d.querySelectorAll(".tp").length===3,"openers for red + 2 diffs");
   // rank as ordered list
@@ -65,6 +67,7 @@ A.extraField="ignored";A.questions.push({id:"zzz",answer:"x"});
   // filters
   btn("Differences").click();assert.strictEqual(d.querySelectorAll("#cout .q").length,2);
   btn("Red lines").click();assert.strictEqual(d.querySelectorAll("#cout .q").length,1);
+  btn("Don't know yet").click();assert.strictEqual(d.querySelectorAll("#cout .q").length,1);assert(d.getElementById("c-b7"));
   btn("Rov-starred").click();assert(d.getElementById("c-w1"));
   [...d.querySelectorAll("#cout .f")].find(b=>b.textContent==="All").click();assert.strictEqual(d.querySelectorAll("#cout .q").length,total+1);
   // rov list + print

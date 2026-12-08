@@ -146,7 +146,7 @@ const okOrd=(q,v)=>{const a=String(v||"").split("|");return a.length===q.o.lengt
 function sanitize(d){
   if(!d||typeof d!=="object"||!d.a||typeof d.a!=="object")return null;
   const s=(x,n)=>typeof x==="string"?x.slice(0,n):"",a={};
-  for(const id of Object.keys(d.a)){if(!QID.has(id))continue;const x=d.a[id]||{};a[id]={v:s(x.v,600),r:x.r===true,n:s(x.n,2000),f:s(x.f,2000)}}
+  for(const id of Object.keys(d.a)){if(!QID.has(id))continue;const x=d.a[id]||{};a[id]={v:s(x.v,600),r:x.r===true,n:s(x.n,2000),f:s(x.f,2000),u:x.u===true}}
   const t=Array.isArray(d.t)?d.t.slice(0,60).map(r=>({a:s(r&&r.a,200),l:s(r&&r.l,1000),p:s(r&&r.p,1000),o:s(r&&r.o,1000),r:!!(r&&r.r)})):[];
   const rov={};if(d.rov&&typeof d.rov==="object")for(const k of Object.keys(d.rov))if(QID.has(k)&&d.rov[k]===true)rov[k]=true;
   return{name:s(d.name,60).trim(),a,t,rov,at:+d.at||0};
@@ -159,22 +159,22 @@ const KM="oq_me_v1";
 function load(){try{const m=sanitize(JSON.parse(localStorage.getItem(KM)));if(m){me=m;if(!me.t.length)me.t=DEF_ROWS.map(emptyRow)}}catch(e){}}
 function say(m){$("#st").textContent=m}
 function save(){me.at=Date.now();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Export JSON to keep a copy.")}}
-function put(id,p){me.a[id]=Object.assign({v:"",r:false,n:"",f:""},me.a[id],p);save()}
+function put(id,p){me.a[id]=Object.assign({v:"",r:false,n:"",f:"",u:false},me.a[id],p);save()}
 
 /* ---------- exports (pure, also used by tests) ---------- */
 const ansText=(q,x)=>q.rk?(x.v&&okOrd(q,x.v)?x.v.split("|").join(" > "):""):(x.v||"");
 const fileName=(m,ext)=>"answers-"+(m.name||"me").replace(/[^\w-]+/g,"_")+"."+ext;
 function buildJson(m,now){
   return{app:"our-questionnaire",name:m.name,date:(now||new Date()).toISOString(),
-    questions:Q.map(q=>{const x=m.a[q.id]||{};return{id:q.id,section:q.sec,question:q.t,answer:ansText(q,x),redLine:!!x.r,note:x.n||"",askRov:!!m.rov[q.id],familyNote:x.f||""}}),
+    questions:Q.map(q=>{const x=m.a[q.id]||{};return{id:q.id,section:q.sec,question:q.t,answer:ansText(q,x),redLine:!!x.r,note:x.n||"",askRov:!!m.rov[q.id],unsure:!!x.u,familyNote:x.f||""}}),
     weddingTable:m.t.map(r=>({aspect:r.a,myWorld:r.l,partnersWorld:r.p,ourChoice:r.o,askRov:!!r.r}))};
 }
 const csvCell=v=>{v=String(v==null?"":v);return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const csvRow=a=>a.map(csvCell).join(",");
 const yn=b=>b?"yes":"no";
 function buildCsv(m){
-  const L=[csvRow(["section","id","question","answer","red line","note","ask the Rov","family note"])];
-  Q.forEach(q=>{const x=m.a[q.id]||{};L.push(csvRow([q.sec,q.id,q.t,ansText(q,x),yn(x.r),x.n||"",yn(m.rov[q.id]),x.f||""]))});
+  const L=[csvRow(["section","id","question","answer","red line","note","ask the Rov","family note","I don't know yet"])];
+  Q.forEach(q=>{const x=m.a[q.id]||{};L.push(csvRow([q.sec,q.id,q.t,ansText(q,x),yn(x.r),x.n||"",yn(m.rov[q.id]),x.f||"",yn(x.u)]))});
   L.push("",csvRow(["Wedding table: "+(m.name||"")]),csvRow(["aspect","my world","partner's world","our choice","ask the Rov"]));
   m.t.forEach(r=>L.push(csvRow([r.a,r.l,r.p,r.o,yn(r.r)])));
   return"\uFEFF"+L.join("\r\n")+"\r\n";
@@ -223,6 +223,8 @@ function renderForm(){
     if(q.fam){const fl=h("label","lbl","How my family does it");const fa=document.createElement("textarea");fa.value=m.f||"";fa.placeholder="Describe the custom in my family or community (optional)";fa.oninput=()=>put(q.id,{f:fa.value});fl.append(fa);d.append(fl)}
     const st=h("button","star"+(me.rov[q.id]?" on":""),(me.rov[q.id]?"★":"☆")+" Ask the Rov");st.type="button";st.setAttribute("aria-pressed",!!me.rov[q.id]);
     st.onclick=()=>{if(me.rov[q.id])delete me.rov[q.id];else me.rov[q.id]=true;save();const on=!!me.rov[q.id];st.classList.toggle("on",on);st.textContent=(on?"★":"☆")+" Ask the Rov";st.setAttribute("aria-pressed",on)};d.append(st);
+    const un=h("button","star unk"+(m.u?" on":""),(m.u?"★":"☆")+" I Don't Know Yet");un.type="button";un.style.marginLeft="6px";un.setAttribute("aria-pressed",!!m.u);
+    un.onclick=()=>{const on=!((me.a[q.id]||{}).u);put(q.id,{u:on});un.classList.toggle("on",on);un.textContent=(on?"★":"☆")+" I Don't Know Yet";un.setAttribute("aria-pressed",on)};d.append(un);
     f.append(d)});
   f.append(h("h2",0,"Wedding comparison table"));
   f.append(h("p","note","Free-form. Fill in each world, what we choose together, and tick anything to ask a Rov. Add or remove rows as you like. It is included when you export."));
@@ -259,21 +261,21 @@ function parseExport(o){
     const q=x&&typeof x==="object"?QBY.get(x.id):null;if(!q)return;known++;
     let v=s(x.answer,600);
     if(q.rk){const p=v.split(" > ");v=p.length===q.o.length&&new Set(p).size===p.length&&p.every(z=>q.o.includes(z))?p:[]}
-    a[q.id]={v,r:x.redLine===true,n:s(x.note,2000),f:s(x.familyNote,2000)};
+    a[q.id]={v,r:x.redLine===true,n:s(x.note,2000),f:s(x.familyNote,2000),u:x.unsure===true};
     if(x.askRov===true)rov[q.id]=true});
   if(!known)throw new Error(BADF);
   const t=Array.isArray(o.weddingTable)?o.weddingTable.slice(0,60).filter(r=>r&&typeof r==="object").map(r=>({a:s(r.aspect,200),l:s(r.myWorld,1000),p:s(r.partnersWorld,1000),o:s(r.ourChoice,1000),r:r.askRov===true})):[];
   return{name:s(o.name,60).trim(),a,t,rov};
 }
-const NONE={v:"",r:false,n:"",f:""};
+const NONE={v:"",r:false,n:"",f:"",u:false};
 const cAns=(q,z)=>q.rk?z.v.join(" > "):z.v;
 const cHas=(q,z)=>q.rk?z.v.length>0:z.v.trim()!=="";
 function compareSides(A,B){
   return Q.map(q=>{
     const x=A.a[q.id]||NONE,y=B.a[q.id]||NONE,ax=cHas(q,x),ay=cHas(q,y);
-    const differ=ax&&ay&&cAns(q,x).trim()!==cAns(q,y).trim(),red=x.r||y.r;
-    return{q,x,y,ax,ay,differ,red,sx:!!A.rov[q.id],sy:!!B.rov[q.id],star:!!(A.rov[q.id]||B.rov[q.id]),
-      status:red?"red":(!ax||!ay)?"wait":differ?"diff":"same"}});
+    const unsure=!!(x.u||y.u),differ=!unsure&&ax&&ay&&cAns(q,x).trim()!==cAns(q,y).trim(),red=x.r||y.r;
+    return{q,x,y,ax,ay,differ,red,unsure,sx:!!A.rov[q.id],sy:!!B.rov[q.id],star:!!(A.rov[q.id]||B.rov[q.id]),
+      status:red?"red":(!ax||!ay||unsure)?"wait":differ?"diff":"same"}});
 }
 function tableRows(A,B){
   const k=r=>r.a.trim().toLowerCase(),has=r=>r&&(r.l||r.p||r.o||r.r),m=new Map();
@@ -297,7 +299,7 @@ function buildRovList(A,B){
   return{text:L.join("\n").trim()+"\n",count:c};
 }
 let sides=[],flt="all";
-const FL=[["all","All"],["diff","Differences"],["red","Red lines"],["rov","Rov-starred"]];
+const FL=[["all","All"],["diff","Differences"],["red","Red lines"],["rov","Rov-starred"],["unk","Don't know yet"]];
 function cmsg(list,bad){const e=$("#cmsg");e.replaceChildren();[].concat(list).forEach(m=>e.append(h("div",bad?"badge":"",m)))}
 function addSide(p,mine){if(sides.length>=2)throw new Error("Two people are already loaded. Press Clear imports to start over.");p.mine=!!mine;sides.push(p)}
 const readText=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error("could not be read."));r.readAsText(f)});
@@ -325,6 +327,7 @@ function sideEl(nm,q,z,ok,star){
   else d.append(h("p",0,z.v));
   if(z.r)d.append(h("p","badge","Red line"));
   if(star)d.append(h("p","note","★ Ask the Rov"));
+  if(z.u)d.append(h("p","badge c-wait","I don't know yet"));
   if(z.n)d.append(h("p","note","Note: "+z.n));
   if(z.f)d.append(h("p","note","How their family does it: "+z.f));
   return d;
@@ -333,10 +336,10 @@ const CL={same:"Same",diff:"Different",red:"Red line",wait:"Waiting"};
 function renderCmp(){
   const out=$("#cout");out.replaceChildren();
   if(sides.length<2){out.append(h("p","note",(sides.length?"Loaded: "+(sides[0].name||"one person")+". ":"")+"Load two people’s answers to compare. Steps: import her file, press “Use my current answers”, then read the comparison."));return}
-  const A=sides[0],B=sides[1],n=sideNames(A,B),items=compareSides(A,B),cnt={same:0,diff:0,red:0,wait:0};
-  items.forEach(i=>cnt[i.status]++);
+  const A=sides[0],B=sides[1],n=sideNames(A,B),items=compareSides(A,B),cnt={same:0,diff:0,red:0,wait:0,unk:0};
+  items.forEach(i=>{cnt[i.status]++;if(i.unsure)cnt.unk++});
   const top=h("div","box");top.append(h("h2",0,"Comparison: "+n[0]+" and "+n[1]));
-  const cn=h("div","cnt");[["same","Same"],["diff","Different"],["red","Red line"],["wait","Waiting"]].forEach(([k,l])=>{const c=h("div","c-"+k);c.append(h("b",0,String(cnt[k])),h("span",0,l));cn.append(c)});
+  const cn=h("div","cnt");[["same","Same"],["diff","Different"],["red","Red line"],["wait","Waiting"],["unk","Don't know yet"]].forEach(([k,l])=>{const c=h("div","c-"+(k==="unk"?"wait":k));c.append(h("b",0,String(cnt[k])),h("span",0,l));cn.append(c)});
   top.append(cn);out.append(top);
   const sc=h("div","box");sc.append(h("h3",0,"Agreement by section"));
   S.forEach(s=>{const its=items.filter(i=>i.q.sec===s[0]),c={same:0,diff:0,red:0,wait:0};its.forEach(i=>c[i.status]++);
@@ -347,6 +350,8 @@ function renderCmp(){
   tb.append(h("h3",0,"Things to talk through"));
   if(!tt.length)tb.append(h("p","note","Nothing to talk through yet."));
   else{const ol=h("ol");tt.forEach(i=>{const li=h("li"),a=h("a",0,i.q.t);a.href="#c-"+i.q.id;li.append(a,h("span","chip c-"+i.status,CL[i.status]));ol.append(li)});tb.append(ol)}
+  const op=items.filter(i=>i.unsure);
+  if(op.length){tb.append(h("h3",0,"Still open (don’t know yet)"));const ol=h("ol");op.forEach(i=>{const li=h("li"),a=h("a",0,i.q.t);a.href="#c-"+i.q.id;li.append(a,h("span","chip c-wait","Still open"));ol.append(li)});tb.append(ol)}
   out.append(tb);
   const bar=h("div","flt noprint");
   FL.forEach(([k,l])=>{const b=h("button","f"+(flt===k?" on":""),l);b.type="button";b.onclick=()=>{flt=k;renderCmp()};bar.append(b)});
@@ -355,7 +360,7 @@ function renderCmp(){
   cp.onclick=()=>{const r=buildRovList(A,B);if(!r.count){cmsg("No items are starred for the Rov.");return}
     copyText(r.text).then(ok=>cmsg(ok?"Copied "+r.count+" item"+(r.count>1?"s":"")+" for the Rov.":"Could not copy. Your browser blocked it.",!ok))};
   bar.append(pr,cp);out.append(bar);
-  const keep=i=>flt==="all"||(flt==="diff"&&i.differ)||(flt==="red"&&i.red)||(flt==="rov"&&i.star);
+  const keep=i=>flt==="all"||(flt==="diff"&&i.differ)||(flt==="red"&&i.red)||(flt==="rov"&&i.star)||(flt==="unk"&&i.unsure);
   let last,k=0,shown=0;
   items.filter(keep).forEach(i=>{shown++;
     if(i.q.sec!==last){out.append(h("h2",0,i.q.sec));last=i.q.sec}
