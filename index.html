@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Questionnaire</title>
+<meta name="description" content="A private questionnaire for two people building a home together. Answer separately, share a file or code, then compare. Nothing is uploaded.">
+<style>
+:root{--bg:#fbf8f3;--card:#fff;--text:#2a2622;--muted:#6f675e;--line:#e3dcd0;--accent:#2f5d8a;--ok:#2e7d4f;--warn:#b26a00;--red:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--card:#252320;--text:#eee8df;--muted:#a79f94;--line:#3a3631;--accent:#7fb0e0;--ok:#6fcf97;--warn:#f0b254;--red:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1a18;--card:#252320;--text:#eee8df;--muted:#a79f94;--line:#3a3631;--accent:#7fb0e0;--ok:#6fcf97;--warn:#f0b254;--red:#ff8a80;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.2rem;margin:1.8em 0 .5em;border-bottom:1px solid var(--line);padding-bottom:.3em}h3{font-size:1rem;margin:1em 0 .3em}
+.sub,.note{color:var(--muted)}.note{font-size:.9rem}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.tabs button,.b,.f,.act{font:inherit;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 14px;cursor:pointer}
+.tabs button.on,.b.on,.f.on,.act.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.qt{margin:0 0 10px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.b{border-radius:10px;font-size:.92rem}
+.rl{display:flex;align-items:center;gap:8px;margin:10px 0 6px;color:var(--red);font-size:.9rem}
+input[type=text],textarea,select{width:100%;box-sizing:border-box;font:inherit;font-size:.92rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--text);margin-top:6px}
+textarea{min-height:70px}
+.lbl{font-size:.82rem;color:var(--muted);margin-top:8px;display:block}
+.off{opacity:.5;pointer-events:none}
+.rkl{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;width:100%}
+.rk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:grab;background:var(--bg)}
+.rkt{flex:1}.num{color:var(--muted);width:1.5em}
+.mv{font:inherit;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 8px;cursor:pointer}.mv:disabled{opacity:.3}
+ol.ans{margin:4px 0 0;padding-left:1.4em}
+.sum,.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.quote{border-left:4px solid var(--accent);background:var(--card);border-radius:0 12px 12px 0;padding:10px 16px;margin:14px 0;font-style:italic}
+.quote small{display:block;font-style:normal;color:var(--muted);margin-top:6px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.row{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.row.same{border-left-color:var(--ok)}.row.diff{border-left-color:var(--warn)}.row.red{border-left-color:var(--red)}
+.tag{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.same .tag{color:var(--ok)}.diff .tag{color:var(--warn)}.red .tag{color:var(--red)}.wait .tag{color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media (max-width:520px){.cols{grid-template-columns:1fr}}
+.who{font-size:.8rem;color:var(--muted)}.ans{font-weight:600}.n{font-size:.88rem;color:var(--muted);font-style:italic}
+.badge{color:var(--red);font-size:.82rem;font-weight:700}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:4px 0 10px}
+.bar i{display:block;height:100%}.bar .s{background:var(--ok)}.bar .d{background:var(--warn)}.bar .r{background:var(--red)}
+.tp{margin-top:8px;font-size:.92rem}.tp summary{cursor:pointer;color:var(--accent)}
+.star{font:inherit;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:3px 10px;cursor:pointer;margin-top:6px}.star.on{background:var(--warn);color:#fff;border-color:var(--warn)}
+ol.top10{padding-left:1.3em}ol.top10 li{margin:4px 0}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl td,.tbl th{border:1px solid var(--line);padding:4px;vertical-align:top}.tbl input[type=text]{margin:0;padding:5px}
+.tblw{overflow-x:auto}
+pre.out{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font:.85rem/1.4 ui-monospace,Consolas,monospace;user-select:all}
+[hidden]{display:none!important}
+@media print{
+ body{background:#fff;color:#000}.noprint,.tabs,.top button,.flt,#form,#share{display:none!important}
+ .row,.sum{break-inside:avoid;border-color:#999}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>Our Questionnaire</h1></div><button id="theme" class="act noprint" type="button" title="Switch light/dark">◐ Theme</button></div>
+<p class="sub">A form to work through together. Each of us answers separately, flags any red lines, then we compare side by side to find the differences and face them.</p>
+<div class="quote">“The ways of the Torah are ways of pleasantness and peace… nothing is more praiseworthy than peace, the vessel for all blessings.” And: consult an Orthodox Rov, who can “explain all the details personally and orally.”<small>From a letter from the Rebbe (excerpt)</small></div>
+<p class="note">The goal is not trade-offs. It is to choose what we each want for the family we are building, and find the middle ground where we grow, not shrink.</p>
+<p class="note"><b>Private by design:</b> this page has no server. Your answers stay on this device (browser storage) and are never uploaded. They leave only if you choose to export or send a file or code yourself.</p>
+<p class="note" id="st"></p>
+<div class="tabs noprint"><button id="t1" class="on" type="button">My answers</button><button id="t3" type="button">Share</button><button id="t2" type="button" hidden>Compare</button></div>
+<div id="form"></div>
+<div id="share" hidden></div>
+<div id="cmp" hidden></div>
+</main>
+<script>
+"use strict";
+const FR=["Always","Usually","Working on it","Not yet"],NU=["Nusach Ari","Nusach Ashkenaz","Nusach Sefard","Other"],RB="Let a rov guide us",FX="Flexible, either works",OT="Another family custom";
+const S=[
+["1. The base: how we treat each other and decide",[
+["b1","Separating our family’s views from my own when we talk about each other’s spiritual way of life",FR],
+["b2","Naming what I would move towards, not just what I would move away from",FR],
+["b5","Setting the direction of our home together, not just as a partnership, but as a union between two halves growing to a binyan adei ad (everlasting edifice)",["Fully committed","Mostly","Unsure how","Not yet"]],
+["b6","Conflict resolution, part 1: how we want to handle a disagreement first. Drag to rank, top is first.",["Say openly what is driving me nuts","Write down what is bothering us first","Take a pause, then revisit","Work it out between us","Find the middle ground","Mediate: fight for each other, not with each other"],1],
+["b7","Conflict resolution, part 2: if it is still unresolved. Drag to rank, top is first.",["A trusted third party, like a rov","Each talk to a mentor","A couples mediator or counselor","Take more time, then revisit"],1],
+["b8","Going silent or stonewalling during a disagreement",["Never okay","Okay briefly, to cool down","Sometimes necessary"]]]],
+["2. Davening and shul",[
+["d1","The nusach I daven myself",NU],
+["d2","Davening my own nusach",["Essential","Important","Flexible"]],
+["d3","Davening with a minyan on Shabbos and Yom Tov",["Always","Most of the time","When convenient"]],
+["d4","Davening with a minyan on weekdays",["Daily","Most days","Some days","Rarely"]],
+["d5","Davening at the same shul as each other",["Every week","Most weeks","Alternating weeks","Separate shuls"]],
+["d6","Shabbos and Yom Tov davening as a family",["One shared shul","Alternate shuls","Each in our own, then meals together","Not sure"]],
+["d7","How we choose a shared shul",["Try a few together over some months","Ask a rov which fits us both","Each write what we need, then look","Keep current shuls while we look"]]]],
+["3. Our kids",[
+["k1","The nusach our kids daven",["Nusach Ari","Nusach Ashkenaz","Nusach Sefard",RB]],
+["k2","Which school for our kids",["A Chabad school","A Litvish school, such as TA","Wherever the child is happiest",RB]],
+["k3","What matters most in the school",["The child is happy","My nusach is allowed or taught","A strong Torah standard","It fits our community"]],
+["k4","If the school davens another nusach",["Fine if they daven mine at home and in shul","The school must allow mine","The school must teach mine",RB]],
+["k5","Daughters’ candle lighting age",["From about age 3","From a later age","At marriage",RB]],
+["k6","Boys’ first haircut and tzitzis",["At age 3","At another age","No haircut custom",RB]]]],
+["4. Our home",[
+["h1","Chalav Yisroel at home",["Always","Preferred","Not needed"]],
+["h2","Shmurah matzah through Pesach",["All of Pesach","Seder only","No"]],
+["h3","Pesach customs at home",["Mine","My partner’s","A blend we design",RB]],
+["h4","Time with each other’s families",["Shared fairly","We decide each time together","Visits whenever it suits us","Not sure"]],
+["h6","Chabad events and farbrengens",["Attend together","I attend, you join if you wish","I attend alone sometimes","Not for me"]]]],
+["5. Our wedding day",[
+["w1","Chuppah location and style",["Outdoors, under the sky","Indoors, in the hall","In or beside a shul",FX,RB],0,1],
+["w2","Who is mesader kiddushin",["A family Rov or Rebbe","A Rov we choose together","A respected relative or elder",FX,RB],0,1],
+["w3","Kabbalas panim and tisch customs",["Separate kabbalas panim for each side","A tisch with singing and speeches","A simple, quiet reception",FX,RB],0,1],
+["w4","Badeken customs",["Badeken with family and song","Badeken in a small circle","Another badeken custom",FX,RB],0,1],
+["w5","Chosson’s dress: kapota, hat or frock-coat versus a suit",["Kapota or frock-coat","Hat and dark suit","Suit, no hat",OT,RB],0,1],
+["w6","Kallah’s dress",["Traditional modest gown","Modest gown in my own style","Simple, elegant dress",FX,RB],0,1],
+["w7","Kallah’s head covering after the wedding",["Sheitel","Tichel or scarf","Hat or snood","A combination",RB],0,1],
+["w8","Seating and mechitza",["Full mechitza, separate seating","Mechitza for dancing; seating by family custom","Another arrangement a rov approves",RB],0,1],
+["w9","Music style",["Live chassidic-style niggunim","A band with traditional and modern songs","Quieter music, more conversation",FX],0,1],
+["w10","Dancing style",["Long, lively circle dancing","Shorter dancing, more time at the meal","Mitzvah dances and lifting",FX],0,1],
+["w11","Length of the night",["A shorter evening","A standard evening","Late into the night",FX],0,1],
+["w12","Fasting on the wedding day",["Both fast until the chuppah","Chosson fasts, kallah follows her family","No fast; our family custom",FX,RB],0,1],
+["w13","The day’s davening",["Mincha together before the chuppah","Each davens separately","Extra tefillos or tehillim added",FX,RB],0,1],
+["w14","Ketubah text",["The traditional text","Traditional text with an added clause","The text our rov chooses",FX],0,1],
+["w15","Witnesses",["Chosen by our rov","One chosen by each family","Respected relatives or friends",FX,RB],0,1],
+["w16","The ring",["A plain band","A family ring or heirloom",FX,RB],0,1],
+["w17","Guest list size",["Small, close family","Medium","Large, the whole community",FX],0,1],
+["w18","Whose community the guests come from",["Mostly mine","Mostly my partner’s","An even blend","Two separate events"],0,1],
+["w19","Venue and hashgacha",["The hashgacha I follow","The hashgacha my partner follows","One we both accept",RB],0,1],
+["w20","Sheva brachos",["All seven nights","A few nights","One or two nights","Each family hosts in turn"],0,1],
+["w21","The first Shabbos as a married couple",["With my family","With my partner’s family","Just the two of us","Hosted meals shared by both families"],0,1],
+["w22","The shul we wed near",["Near my shul","Near my partner’s shul","Near a neutral shul","Wherever the hall is"],0,1],
+["w23","Entertainment",["Music only","Music with a badchan or speeches","Speeches and singing",FX],0,1],
+["w24","Photos, and photography before the chuppah",["Photos before the chuppah","Photos after the chuppah","Very few photos",RB],0,1],
+["w25","Who walks them in",["Both parents of each","Parents and grandparents","As each family customarily does",OT,RB],0,1],
+["w26","Yichud",["A short yichud, then back","A longer yichud with a meal",OT,RB],0,1],
+["w27","The name for our new home",["Our family name","A name honouring both families","A name we choose together","Not important"],0,1]]]
+];
+const Q=[];S.forEach(s=>s[1].forEach(q=>Q.push({id:q[0],t:q[1],o:q[2],sec:s[0],rk:q[3],fam:q[4]})));
+const QID=new Set(Q.map(q=>q.id));
+const DEF_ROWS=["Chuppah location and style","Who is mesader kiddushin","Tisch, kabbalas panim and badeken","Chosson’s attire","Kallah’s dress and head covering","Seating and mechitza","Music and dancing","Length of the night","Guest list and venue","Sheva brachos and first Shabbos"];
+const emptyRow=a=>({a:a||"",l:"",p:"",o:"",r:false});
+
+/* ---------- pure helpers (also used by tests) ---------- */
+const okOrd=(q,v)=>{const a=String(v||"").split("|");return a.length===q.o.length&&a.every(x=>q.o.includes(x))};
+function sanitize(d){
+  if(!d||typeof d!=="object"||!d.a||typeof d.a!=="object")return null;
+  const s=(x,n)=>typeof x==="string"?x.slice(0,n):"",a={};
+  for(const id of Object.keys(d.a)){if(!QID.has(id))continue;const x=d.a[id]||{};a[id]={v:s(x.v,600),r:x.r===true,n:s(x.n,2000),f:s(x.f,2000)}}
+  const t=Array.isArray(d.t)?d.t.slice(0,60).map(r=>({a:s(r&&r.a,200),l:s(r&&r.l,1000),p:s(r&&r.p,1000),o:s(r&&r.o,1000),r:!!(r&&r.r)})):[];
+  const rov={};if(d.rov&&typeof d.rov==="object")for(const k of Object.keys(d.rov))if(QID.has(k)&&d.rov[k]===true)rov[k]=true;
+  return{name:s(d.name,60).trim(),a,t,rov,at:+d.at||0};
+}
+function b64e(str){const b=new TextEncoder().encode(str);let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64d(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b)}
+const payload=m=>({v:1,app:"our-questionnaire",name:m.name,a:m.a,t:m.t,rov:m.rov,at:Date.now()});
+const toCode=m=>"OQ1."+b64e(JSON.stringify(payload(m)));
+function parseAny(txt){
+  txt=String(txt||"").trim();if(!txt)throw new Error("Nothing to import.");
+  let j=null;
+  if(txt[0]==="{"){j=JSON.parse(txt)}
+  else{const m=txt.match(/(?:OQ1\.)?([A-Za-z0-9_-]{20,})\s*$/);if(!m)throw new Error("That does not look like an answers code.");j=JSON.parse(b64d(m[1]))}
+  const r=sanitize(j);if(!r)throw new Error("That file is not from this questionnaire.");return r;
+}
+function cmpRows(me,th){
+  return Q.map(q=>{const fx=x=>{x=x||{};return q.rk&&x.v&&!okOrd(q,x.v)?Object.assign({},x,{v:""}):x};
+    const a=fx(me.a[q.id]),b=fx(th.a[q.id]);let s="wait";
+    if(a.v&&b.v)s=a.v===b.v?"same":"diff";
+    if((a.r||b.r)&&s!=="same")s="red";
+    return{q,a,b,s}});
+}
+
+/* ---------- state ---------- */
+const $=s=>document.querySelector(s);
+const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0},partner=null,flt="all",view="list",tabNow=1;
+const KM="oq_me_v1",KP="oq_partner_v1";
+function load(){try{const m=sanitize(JSON.parse(localStorage.getItem(KM)));if(m){me=m;if(!me.t.length)me.t=DEF_ROWS.map(emptyRow)}}catch(e){}
+  try{partner=sanitize(JSON.parse(localStorage.getItem(KP)))}catch(e){}}
+let stT=null;
+function save(){me.at=Date.now();try{localStorage.setItem(KM,JSON.stringify(me));say("Saved on this device.")}catch(e){say("Could not save in this browser (private mode?). Use Export to keep your answers.")}}
+function savePartner(){try{localStorage.setItem(KP,JSON.stringify(partner))}catch(e){}}
+function say(m){$("#st").textContent=m}
+const nameMe=()=>me.name||"You";
+const nameTh=()=>{const n=(partner&&partner.name)||"Your partner";return n===me.name?n+" (partner)":n};
+function put(id,p){me.a[id]=Object.assign({v:"",r:false,n:"",f:""},me.a[id],p);save();if(partner)refreshCmpTab()}
+
+/* ---------- form ---------- */
+function rank(q,m,box){
+  let ord=okOrd(q,m.v)?m.v.split("|"):q.o.slice();
+  const list=h("div","rkl"),ok=h("button","b"+(okOrd(q,m.v)?" on":""),okOrd(q,m.v)?"Order saved":"This order is right");ok.type="button";
+  const sv=()=>{put(q.id,{v:ord.join("|")});ok.textContent="Order saved";ok.classList.add("on")};
+  const mv=(a,b)=>{if(a===b||b<0||b>=ord.length)return;const x=ord.splice(a,1)[0];ord.splice(b,0,x);draw();sv()};
+  function draw(){list.replaceChildren();ord.forEach((x,i)=>{
+    const it=h("div","rk");it.draggable=true;
+    const up=h("button","mv","▲"),dn=h("button","mv","▼");up.type=dn.type="button";up.disabled=i===0;dn.disabled=i===ord.length-1;
+    up.onclick=()=>mv(i,i-1);dn.onclick=()=>mv(i,i+1);
+    it.ondragstart=e=>e.dataTransfer.setData("text/plain",String(i));it.ondragover=e=>e.preventDefault();
+    it.ondrop=e=>{e.preventDefault();mv(+e.dataTransfer.getData("text/plain"),i)};
+    it.append(h("span","num",(i+1)+"."),h("span","rkt",x),up,dn);list.append(it)})}
+  ok.onclick=sv;draw();box.append(list,ok);
+}
+function renderForm(){
+  const f=$("#form");f.replaceChildren();
+  const nb=h("div","box");nb.append(h("label","lbl","Your name (shown to your partner)"));
+  const ni=document.createElement("input");ni.type="text";ni.maxLength=60;ni.value=me.name;ni.placeholder="e.g. Levi";ni.autocomplete="given-name";
+  ni.oninput=()=>{me.name=ni.value.trim();save()};nb.append(ni);f.append(nb);
+  let last;
+  Q.forEach(q=>{
+    if(q.sec!==last){f.append(h("h2",0,q.sec));last=q.sec;
+      if(q.fam)f.append(h("p","note","This section helps us compare how each of our worlds does a wedding, and where it differs, to bring to a Rov. No way is treated as better. Chabad, Litvish, Yeshivish, TA-style and other family customs are all welcome here."))}
+    const m=me.a[q.id]||{},d=h("div","q"),o=h("div","opts");
+    d.append(h("p","qt",q.t));
+    if(q.rk)rank(q,m,o);else q.o.forEach(x=>{const b=h("button","b"+(m.v===x?" on":""),x);b.type="button";
+      b.onclick=()=>{const cur=((me.a[q.id]||{}).v===x)?"":x;put(q.id,{v:cur});[...o.children].forEach(c=>c.classList.toggle("on",c.textContent===cur))};o.append(b)});
+    const rl=h("label","rl"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!!m.r;
+    cb.onchange=()=>put(q.id,{r:cb.checked});rl.append(cb,h("span",0,"Red line for me"));
+    const n=document.createElement("input");n.type="text";n.value=m.n||"";n.placeholder="What do I want here, and what is driving it? (optional)";
+    n.oninput=()=>put(q.id,{n:n.value});
+    d.append(o,rl,n);
+    if(q.fam){const fl=h("label","lbl","How my family does it");const fa=document.createElement("textarea");fa.value=m.f||"";fa.placeholder="Describe the custom in my family or community (optional)";fa.oninput=()=>put(q.id,{f:fa.value});fl.append(fa);d.append(fl)}
+    f.append(d)});
+  f.append(h("h2",0,"Wedding comparison table"));
+  f.append(h("p","note","Free-form. Fill in each world, what we choose together, and tick anything to ask a Rov. Add or remove rows as you like. It is included when you export."));
+  f.append(tableEl(me,true));
+}
+function tableEl(m,edit){
+  const w=h("div","tblw"),t=h("table","tbl"),hd=h("tr");
+  ["Wedding aspect","Levi’s world","Partner’s world","Our choice","Ask the Rov?",""].forEach(x=>hd.append(h("th",0,x)));t.append(hd);
+  const body=()=>{while(t.rows.length>1)t.deleteRow(1);
+    m.t.forEach((r,i)=>{const tr=document.createElement("tr");
+      ["a","l","p","o"].forEach(k=>{const td=document.createElement("td");
+        if(edit){const inp=document.createElement("input");inp.type="text";inp.value=r[k];inp.setAttribute("aria-label",hd.children[["a","l","p","o"].indexOf(k)].textContent);inp.oninput=()=>{r[k]=inp.value;save()};td.append(inp)}else td.textContent=r[k];tr.append(td)});
+      const tc=document.createElement("td"),c=document.createElement("input");c.type="checkbox";c.checked=r.r;c.disabled=!edit;c.setAttribute("aria-label","Ask the Rov");c.onchange=()=>{r.r=c.checked;save()};tc.append(c);tr.append(tc);
+      const td=document.createElement("td");if(edit){const x=h("button","mv","✕");x.type="button";x.title="Remove row";x.onclick=()=>{m.t.splice(i,1);save();body()};td.append(x)}tr.append(td);t.append(tr)});};
+  body();w.append(t);
+  if(edit){const a=h("button","act","+ Add row");a.type="button";a.onclick=()=>{m.t.push(emptyRow());save();body()};w.append(a)}
+  return w;
+}
+
+/* ---------- share ---------- */
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);say(msg||"Copied.")}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();try{document.execCommand("copy");say(msg||"Copied.")}catch(_){say("Could not copy. Select the text and copy it by hand.")}ta.remove()}}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function shareLink(){return location.href.split("#")[0]+"#p="+toCode(me)}
+function setPartner(p,src){
+  if(!p)return;
+  if(p.name&&p.name===me.name&&JSON.stringify(p.a)===JSON.stringify(me.a)){say("That looks like your own answers. Import your partner’s instead.");return}
+  partner=p;savePartner();
+  const mine=me.t.map(r=>r.a.trim().toLowerCase());
+  p.t.forEach(r=>{const i=mine.indexOf(r.a.trim().toLowerCase());if(r.a&&i<0){me.t.push(Object.assign({},r))}else if(i>=0){["l","p","o"].forEach(k=>{if(!me.t[i][k]&&r[k])me.t[i][k]=r[k]});if(r.r)me.t[i].r=true}});
+  save();say("Imported "+(p.name||"your partner")+"’s answers"+(src?" from "+src:"")+". The Compare tab is ready.");
+  refreshCmpTab();renderForm();tab(2);
+}
+function renderShare(){
+  const s=$("#share");s.replaceChildren();
+  s.append(h("h2",0,"Share and import"));
+  s.append(h("p","note","Nothing is uploaded. These buttons only make a file or text on your own device. You choose how to send it, for example by WhatsApp."));
+  const a=h("div","box");a.append(h("h3",0,"1. Send my answers"));
+  const row=h("div","flt");
+  const mk=(t,fn,pri)=>{const b=h("button","act"+(pri?" pri":""),t);b.type="button";b.onclick=fn;return b};
+  const ready=()=>{if(!me.name){say("Please add your name on the My answers tab first.");return false}return true};
+  row.append(
+    mk("Export my answers (file)",()=>{if(ready())download("our-questionnaire-"+me.name.replace(/[^\w-]+/g,"_")+".json",JSON.stringify(payload(me),null,1))},1),
+    mk("Copy share code",()=>{if(ready())copy(toCode(me),"Share code copied. Paste it into WhatsApp.")}),
+    mk("Copy share link",()=>{if(ready())copy(shareLink(),location.protocol==="file:"?"Link copied. It only works for your partner if this page is on a website; otherwise send the code or file.":"Share link copied.")}));
+  a.append(row);
+  a.append(h("p","note","The link and code contain your answers inside them (after the # in the link, which web servers do not receive). Send them only to your partner."));s.append(a);
+  const b=h("div","box");b.append(h("h3",0,"2. Import my partner’s answers"));
+  const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json";
+  fi.onchange=async()=>{try{const f=fi.files[0];if(!f)return;setPartner(parseAny(await f.text()),"file")}catch(e){say("Import failed: "+e.message)}fi.value=""};
+  b.append(h("label","lbl","Choose the file they sent"),fi);
+  const ta=document.createElement("textarea");ta.placeholder="…or paste their code or link here";
+  b.append(h("label","lbl","Paste a code or link"),ta);
+  b.append(mk("Import pasted code",()=>{try{setPartner(parseAny(ta.value),"code");ta.value=""}catch(e){say("Import failed: "+e.message)}},1));
+  if(partner){b.append(h("p","note","Currently loaded: "+nameTh()));b.append(mk("Remove partner’s answers",()=>{if(confirm("Remove your partner’s imported answers from this device?")){partner=null;try{localStorage.removeItem(KP)}catch(e){}refreshCmpTab();renderShare();tab(3)}}))}
+  s.append(b);
+  const c=h("div","box");c.append(h("h3",0,"Clear my data"));
+  c.append(mk("Erase everything on this device",()=>{if(confirm("Erase your answers and your partner’s imported answers from this device? Export first if you want to keep them.")){try{localStorage.removeItem(KM);localStorage.removeItem(KP)}catch(e){}me={name:"",a:{},t:DEF_ROWS.map(emptyRow),rov:{},at:0};partner=null;renderForm();refreshCmpTab();renderShare();tab(1);say("Erased.")}}));
+  s.append(c);
+}
+
+/* ---------- compare ---------- */
+const OPEN=["“What is driving your answer here?”","“Can you tell me what this means to you, and where it comes from in your family?”","“What would feel respected for you here, and what would feel like losing something?”","“Is there a version of this where we each keep what matters most?”"];
+const OPEN_RED=["“Thank you for being clear about this. Help me understand what is underneath it.”","“What is the core of this for you? Is it the practice itself, or what it stands for?”"];
+const OPEN_ROV=["“Would it help to bring this to a Rov together and hear it from them?”"];
+function rovTxt(rows){
+  const ex=r=>r.s==="wait"&&!r.a.v&&!r.b.v?"(no answers yet)":"";
+  const line=(w,x,fam)=>"   "+w+": "+(x.v?x.v.split("|").join(" > "):"(no answer)")+(x.r?" [RED LINE]":"")+(x.n?" | Note: "+x.n:"")+(fam&&x.f?" | Family way: "+x.f:"");
+  const sel=rows.filter(r=>me.rov[r.q.id]);
+  let o="Questions for the Rov — "+nameMe()+" and "+nameTh()+"\n\n";
+  if(!sel.length)o+="(No items starred yet.)\n";
+  sel.forEach((r,i)=>{o+=(i+1)+". "+r.q.t+"\n"+line(nameMe(),r.a,r.q.fam)+"\n"+line(nameTh(),r.b,r.q.fam)+"\n\n"});
+  const tr=me.t.filter(r=>r.r&&r.a);
+  if(tr.length){o+="From the wedding table:\n";tr.forEach(r=>{o+="- "+r.a+" | Levi’s world: "+(r.l||"-")+" | Partner’s world: "+(r.p||"-")+" | Our choice: "+(r.o||"-")+"\n"})}
+  return o.trim();
+}
+const refreshCmpTab=()=>{$("#t2").hidden=!partner;if(tabNow===2){if(partner)renderCmp();else tab(1)}};
+function renderCmp(){
+  const c=$("#cmp");c.replaceChildren();
+  if(!partner){c.append(h("p","note","Waiting for your partner. Import their answers on the Share tab and the comparison appears here."));return}
+  const rows=cmpRows(me,partner),n=k=>rows.filter(r=>r.s===k).length;
+  const sum=h("div","sum");sum.append(h("b",0,n("same")+" the same, "+n("diff")+" different, "+n("red")+" red lines, "+n("wait")+" waiting for an answer."));c.append(sum);
+  if(view==="print"){renderPrint(c,rows);return}
+  const bars=h("div","sum");bars.append(h("b",0,"Agreement by section"));
+  S.forEach(s=>{const rr=rows.filter(r=>r.q.sec===s[0]),k=x=>rr.filter(r=>r.s===x).length,t=rr.length;
+    bars.append(h("div","who",s[0]+": "+k("same")+" of "+t+" the same"));
+    const bar=h("div","bar");[["s","same"],["d","diff"],["r","red"]].forEach(([cl,key])=>{const i=h("i",cl);i.style.width=(100*k(key)/t)+"%";bar.append(i)});bars.append(bar)});
+  c.append(bars);
+  const top=rows.filter(r=>r.s==="red").concat(rows.filter(r=>r.s==="diff")),tb=h("div","sum");
+  tb.append(h("b",0,"Top things to talk through"));
+  if(!top.length)tb.append(h("p","note","Nothing yet. Once you both answer, red lines come first, then differences."));
+  else{const ol=h("ol","top10");top.slice(0,10).forEach(r=>{const li=h("li",0,(r.s==="red"?"Red line: ":"")+r.q.t);ol.append(li)});tb.append(ol);if(top.length>10)tb.append(h("p","note","…and "+(top.length-10)+" more below."))}
+  c.append(tb);
+  const act=h("div","flt noprint");
+  const mk=(t,fn)=>{const b=h("button","act",t);b.type="button";b.onclick=fn;return b};
+  act.append(mk("Printable summary",()=>{view="print";renderCmp()}),mk("Export Rov list",()=>{const o=rovTxt(rows);const pre=$("#rovout");pre.hidden=false;pre.textContent=o;copy(o,"Rov list copied. It is also shown below.")}));
+  c.append(act);const pre=h("pre","out noprint");pre.id="rovout";pre.hidden=true;c.append(pre);
+  const fl=h("div","flt");
+  [["all","All"],["diff","Differences"],["red","Red lines"],["note","Notes"]].forEach(([k,l])=>{const b=h("button","f"+(flt===k?" on":""),l);b.type="button";b.onclick=()=>{flt=k;renderCmp()};fl.append(b)});
+  c.append(fl);
+  const pass=r=>flt==="all"||(flt==="diff"&&(r.s==="diff"||r.s==="red"))||(flt==="red"&&r.s==="red")||(flt==="note"&&(r.a.n||r.b.n||r.a.f||r.b.f));
+  let last;
+  rows.filter(pass).forEach((r,idx)=>{
+    if(r.q.sec!==last){c.append(h("h2",0,r.q.sec));last=r.q.sec}
+    const d=h("div","row "+r.s);
+    d.append(h("div","tag",{same:"Same",diff:"Different",red:"Red line to talk through",wait:"Waiting"}[r.s]),h("div","qt",r.q.t));
+    const cols=h("div","cols");
+    [[nameMe(),r.a],[nameTh(),r.b]].forEach(([w,x])=>{const e=h("div");e.append(h("div","who",w));
+      if(r.q.rk&&x.v){const ol=h("ol","ans");x.v.split("|").forEach(t=>ol.append(h("li",0,t)));e.append(ol)}else e.append(h("div","ans",x.v||"No answer yet"));
+      if(x.r)e.append(h("div","badge","Red line"));if(x.n)e.append(h("div","n",x.n));if(x.f)e.append(h("div","n","How their family does it: "+x.f));cols.append(e)});
+    d.append(cols);
+    if(r.s==="diff"||r.s==="red"){
+      const dt=document.createElement("details");dt.className="tp";dt.append(h("summary",0,"Talking points"));
+      const base=(r.s==="red"?OPEN_RED:OPEN)[idx%(r.s==="red"?OPEN_RED.length:OPEN.length)];
+      dt.append(h("p",0,"A neutral opener: "+base));
+      dt.append(h("p",0,"You each answered differently. Take turns: one speaks, the other repeats back what they heard before replying. Neither answer needs to win."));
+      if(r.s==="red")dt.append(h("p",0,"Someone marked this as a red line. Ask what it protects before looking for a middle ground."));
+      dt.append(h("p",0,"If you stay stuck: "+OPEN_ROV[0]));
+      d.append(dt);
+      const st=h("button","star"+(me.rov[r.q.id]?" on":""),(me.rov[r.q.id]?"★":"☆")+" Ask the Rov");st.type="button";st.setAttribute("aria-pressed",!!me.rov[r.q.id]);
+      st.onclick=()=>{if(me.rov[r.q.id])delete me.rov[r.q.id];else me.rov[r.q.id]=true;save();renderCmp()};d.append(st);
+    }
+    c.append(d)});
+}
+function renderPrint(c,rows){
+  const bk=h("button","act noprint","← Back to comparison");bk.type="button";bk.onclick=()=>{view="list";renderCmp()};
+  const pr=h("button","act pri noprint","Print or save as PDF");pr.type="button";pr.onclick=()=>window.print();
+  c.append(h("div","flt noprint"));c.lastChild.append(bk,pr);
+  c.append(h("h2",0,"Summary: "+nameMe()+" and "+nameTh()));
+  const items=rows.filter(r=>r.s==="red"||r.s==="diff"||me.rov[r.q.id]);
+  if(!items.length)c.append(h("p","note","No differences or red lines to list."));
+  items.forEach(r=>{const d=h("div","row "+r.s);
+    d.append(h("div","tag",{same:"Same",diff:"Different",red:"Red line",wait:"Waiting"}[r.s]+(me.rov[r.q.id]?" · Ask the Rov":"")),h("div","qt",r.q.t));
+    [[nameMe(),r.a],[nameTh(),r.b]].forEach(([w,x])=>d.append(h("div",0,w+": "+(x.v?x.v.split("|").join(" > "):"no answer")+(x.r?" (red line)":"")+(x.n?" — "+x.n:"")+(x.f?" — family: "+x.f:""))));
+    c.append(d)});
+  const tr=partner&&me.t.filter(r=>r.a&&(r.l||r.p||r.o));
+  if(tr&&tr.length){c.append(h("h2",0,"Wedding comparison table"));c.append(tableEl({t:tr},false))}
+}
+
+/* ---------- tabs and theme ---------- */
+function tab(k){tabNow=k;
+  $("#t1").classList.toggle("on",k===1);$("#t3").classList.toggle("on",k===3);$("#t2").classList.toggle("on",k===2);
+  $("#form").hidden=k!==1;$("#share").hidden=k!==3;$("#cmp").hidden=k!==2;
+  if(k===3)renderShare();if(k===2){view="list";renderCmp()}}
+$("#t1").onclick=()=>tab(1);$("#t3").onclick=()=>tab(3);$("#t2").onclick=()=>tab(2);
+$("#theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("oq_theme",r.dataset.theme)}catch(e){}};
+try{const th=localStorage.getItem("oq_theme");if(th)document.documentElement.dataset.theme=th}catch(e){}
+
+/* ---------- start ---------- */
+if(typeof module!=="undefined")module.exports={sanitize,toCode,parseAny,cmpRows,Q,okOrd,b64e,b64d};
+load();renderForm();$("#t2").hidden=!partner;
+say(me.at?"Your answers are saved on this device.":"Your answers save automatically on this device only.");
+(function(){const m=location.hash.match(/^#p=(.+)$/);if(!m)return;
+  try{const p=parseAny(m[1]);try{history.replaceState(null,"",location.href.split("#")[0])}catch(_){}
+    if(confirm("Import answers from "+(p.name||"your partner")+"? They stay on this device."))setPartner(p,"link")}
+  catch(e){say("The link could not be read: "+e.message)}})();
+</script>
+</body>
+</html>
