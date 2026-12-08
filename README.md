@@ -51,3 +51,7 @@ Nothing leaves the device unless you export a file. The page makes no network re
 The tests read the local `src/app.html`, so they run only on the owner's computer. `node test/lock.test.js` builds with a dummy password, checks that the locked file leaks no question text, tests a wrong password and the decrypt round trip, and checks `src/` is not tracked.
 
 `node test/compare.test.js` (same `NODE_PATH`) imports two sample exports and checks counts, rank handling, filters, Rov list, bad files, clearing, and that no network call is made.
+
+
+
+ode test/collapse.test.js (same `NODE_PATH`) checks that sections start collapsed, the counts, Collapse all / Expand all, printing, and the Compare groups.
